@@ -152,6 +152,7 @@ const details = {
   },
   company: { select: { id: true, name: true } },
   contact: { select: { id: true, name: true } },
+  tasks: { where: { archivedAt: null }, orderBy: { dueDate: "asc" }, take: 20 },
   activities: { orderBy: { createdAt: "desc" }, take: 20 },
 } satisfies Prisma.DealInclude;
 
@@ -199,7 +200,16 @@ class DealRepository {
   get(user: Account, id: string): Promise<DealDetail | null> {
     return this.database.deal.findFirst({
       where: { ...dealScope(user), id },
-      include: details,
+      include: {
+        ...details,
+        tasks: {
+          ...details.tasks,
+          where: {
+            archivedAt: null,
+            assigneeId: user.role === Role.REP ? user.id : undefined,
+          },
+        },
+      },
     });
   }
 }
