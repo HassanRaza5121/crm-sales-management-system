@@ -3,6 +3,7 @@ import { ApiTags } from "@nestjs/swagger";
 import { DatabaseModule } from "./database";
 import { AuthModule, Public } from "./auth";
 import { UsersModule } from "./users";
+import { LeadsModule } from "./leads";
 
 @ApiTags("health")
 @Controller("health")
@@ -15,7 +16,7 @@ export class HealthController {
 }
 
 @Module({
-  imports: [DatabaseModule, AuthModule, UsersModule],
+  imports: [DatabaseModule, AuthModule, UsersModule, LeadsModule],
   controllers: [HealthController],
 })
 export class AppModule {}
