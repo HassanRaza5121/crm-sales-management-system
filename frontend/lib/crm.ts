@@ -48,6 +48,8 @@ export interface RecordItem {
   description?: string | null;
   ownerId?: string;
   assigneeId?: string;
+  owner?: { id: string; name: string };
+  assignee?: { id: string; name: string };
   companyId?: string | null;
   contactId?: string | null;
   leadId?: string | null;
@@ -107,6 +109,15 @@ export function localDate(value?: string): string {
     ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
         new Date(value),
       )
+    : "—";
+}
+
+export function localDateTime(value?: string): string {
+  return value
+    ? new Intl.DateTimeFormat(undefined, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(new Date(value))
     : "—";
 }
 

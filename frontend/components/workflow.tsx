@@ -199,6 +199,13 @@ function LinkedWork({
 }) {
   const [opening, setOpening] = useState<"deals" | "tasks" | null>(null);
   const toast = useToast();
+  const preset: Partial<RecordItem> =
+    resource === "leads" ? { leadId: item.id } : { dealId: item.id };
+  if (opening === "deals") {
+    preset.companyId = item.companyId;
+    preset.contactId = item.contactId;
+  }
+
   return (
     <>
       <RelatedRecords title="Tasks" resource="tasks" items={item.tasks} />
@@ -218,15 +225,7 @@ function LinkedWork({
       {opening && (
         <RecordForm
           resource={opening}
-          preset={
-            resource === "leads"
-              ? {
-                  leadId: item.id,
-                  companyId: item.companyId,
-                  contactId: item.contactId,
-                }
-              : { dealId: item.id, leadId: item.leadId }
-          }
+          preset={preset}
           onClose={() => setOpening(null)}
           onSaved={() => {
             toast(opening === "tasks" ? "Task created" : "Deal created");

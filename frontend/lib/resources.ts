@@ -1,6 +1,6 @@
 import {
   calendarDate,
-  localDate,
+  localDateTime,
   money,
   leadSources,
   leadStatuses,
@@ -87,6 +87,11 @@ export const resources: Record<Resource, ResourceConfig> = {
       { key: "title", title: "Opportunity" },
       { key: "stage", title: "Stage", badge: true },
       {
+        key: "owner",
+        title: "Owner",
+        format: ({ owner }) => owner?.name ?? "—",
+      },
+      {
         key: "value",
         title: "Value",
         format: ({ value }) => money(value ?? "0"),
@@ -124,11 +129,16 @@ export const resources: Record<Resource, ResourceConfig> = {
     description: "Plan follow-ups and check which tasks need attention.",
     columns: [
       { key: "title", title: "Task" },
+      {
+        key: "assignee",
+        title: "Assignee",
+        format: ({ assignee }) => assignee?.name ?? "—",
+      },
       { key: "status", title: "Status", badge: true },
       {
         key: "dueDate",
         title: "Due date",
-        format: ({ dueDate }) => localDate(dueDate),
+        format: ({ dueDate }) => localDateTime(dueDate),
       },
     ],
     fields: [
@@ -159,6 +169,11 @@ export const resources: Record<Resource, ResourceConfig> = {
     description: "Track prospects and their next steps.",
     columns: [
       { key: "name", title: "Name" },
+      {
+        key: "owner",
+        title: "Owner",
+        format: ({ owner }) => owner?.name ?? "—",
+      },
       { key: "status", title: "Status", badge: true },
       { key: "priority", title: "Priority", badge: true },
       {

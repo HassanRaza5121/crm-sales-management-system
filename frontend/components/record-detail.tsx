@@ -10,6 +10,7 @@ import {
   itemName,
   label,
   localDate,
+  localDateTime,
   message,
   type Activity,
   type RecordItem,
@@ -233,7 +234,7 @@ export function RecordDetail({
                         : field.type === "date"
                           ? calendarDate(value)
                           : field.type === "datetime-local"
-                            ? localDate(value)
+                            ? localDateTime(value)
                             : value);
                     return (
                       <div key={field.key}>
@@ -242,6 +243,18 @@ export function RecordDetail({
                       </div>
                     );
                   })}
+                {item.owner && (
+                  <div>
+                    <dt>Owner</dt>
+                    <dd>{item.owner.name}</dd>
+                  </div>
+                )}
+                {item.assignee && (
+                  <div>
+                    <dt>Assignee</dt>
+                    <dd>{item.assignee.name}</dd>
+                  </div>
+                )}
                 {item.company && (
                   <div>
                     <dt>Company</dt>
