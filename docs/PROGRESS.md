@@ -23,5 +23,5 @@
 
 ## Current status
 
-- Phases 1–3 complete. Authentication, current-account checks and administrator user management are verified.
-- Next step is phase 4, lead management.
+- Phases 1–4 complete. Lead management, filtering, ownership and archival are verified.
+- Next step is phase 5, companies and contacts.

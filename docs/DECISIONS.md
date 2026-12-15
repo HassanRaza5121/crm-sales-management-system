@@ -13,3 +13,7 @@ Lead qualification schedules one follow-up using a database uniqueness constrain
 ## Sessions and account access
 
 Short-lived bearer tokens identify the account by ID. The API checks its current role and active status on every request, so deactivation takes effect even for tokens already issued. Logout removes the token on the client. Tokens expire independently and individual tokens have no server-side revocation list. Only administrators provision representatives, and the seeded administrator cannot be deactivated through the API.
+
+## Lead ownership
+
+Representatives create leads assigned to themselves and may read, edit and archive their own leads. Administrators can assign any active account. An inaccessible record returns 404, preventing callers from confirming another representative's lead exists. List ownership is injected independently of client filters.

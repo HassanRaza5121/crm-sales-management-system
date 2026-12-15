@@ -19,3 +19,9 @@ The repository documents the scope, workflow and technical decisions before impl
 - Why look up the user after verifying the JWT? An account can be deactivated before the token expires.
 - What happens when a login fails? The API returns the same message for an incorrect password, missing account or inactive account.
 - How is the password protected? bcrypt hashes it, and the Prisma public projection excludes the hash.
+
+## Phase 4 · Lead management
+
+- Why apply ownership in the update query? The write checks access even if someone reassigns the lead after a prior read.
+- Why use a stable secondary sort? Pagination needs a consistent ordering when records share the primary sort value.
+- Why archive leads? Related sales records remain available for audit.
