@@ -9,3 +9,7 @@ Prisma supplies typed PostgreSQL queries and checked-in migrations. The assessme
 Gemini is called through a provider interface on the backend. The contract can be tested without consuming provider quota.
 
 Lead qualification schedules one follow-up using a database uniqueness constraint and the same transaction as the status change. A queue would create an additional failure boundary for this synchronous rule.
+
+## Sessions and account access
+
+Short-lived bearer tokens identify the account by ID. The API checks its current role and active status on every request, so deactivation takes effect even for tokens already issued. Logout removes the token on the client. Tokens expire independently and individual tokens have no server-side revocation list. Only administrators provision representatives, and the seeded administrator cannot be deactivated through the API.

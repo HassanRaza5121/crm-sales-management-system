@@ -23,5 +23,5 @@
 
 ## Current status
 
-- Phases 1–2 complete. The backend foundation, initial migration and synthetic seed are verified.
-- Next step is phase 3, authentication and user management.
+- Phases 1–3 complete. Authentication, current-account checks and administrator user management are verified.
+- Next step is phase 4, lead management.
