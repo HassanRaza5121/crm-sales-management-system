@@ -61,3 +61,9 @@ The repository documents the scope, workflow and technical decisions before impl
 - How do concurrent qualifications avoid duplicates? PostgreSQL rejects duplicate automation keys, and the lead transaction retries serialization conflicts.
 - What happens if task creation fails? The transaction rolls back the lead status change.
 - Why keep the key after task archival? A later qualification of the same lead should not recreate the original task.
+
+## Phase 11 · Backend verification
+
+- What does CORS protect? It constrains browser cross-origin reads. Backend guards still decide access.
+- What happens to malformed requests? The API returns a consistent client error and omits parser or database details.
+- How did you test the provider boundary? Mocked transport tests checked that invalid responses, rate limits and timeouts had stable outcomes. Synthetic live requests exercised both real actions.

@@ -23,5 +23,5 @@
 
 ## Current status
 
-- Phases 1–10 complete. Concurrent lead qualification produces one follow-up task. Both AI actions passed live verification.
-- Next step is phase 11, backend quality and security hardening.
+- Phases 1–11 complete. Backend lint, types, build and 28 tests pass. Backend source line coverage is 91.85%.
+- Next step is phase 12, frontend foundation and authentication.
