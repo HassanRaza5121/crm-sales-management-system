@@ -153,7 +153,12 @@ const details = {
   company: { select: { id: true, name: true } },
   contact: { select: { id: true, name: true } },
   tasks: { where: { archivedAt: null }, orderBy: { dueDate: "asc" }, take: 20 },
-  activities: { orderBy: { createdAt: "desc" }, take: 20 },
+  owner: { select: { id: true, name: true } },
+  activities: {
+    include: { author: { select: { id: true, name: true } } },
+    orderBy: { createdAt: "desc" },
+    take: 20,
+  },
 } satisfies Prisma.DealInclude;
 
 type DealDetail = Prisma.DealGetPayload<{ include: typeof details }>;
@@ -177,6 +182,7 @@ class DealRepository {
     const [items, total] = await this.database.$transaction(
       [
         this.database.deal.findMany({
+          include: { owner: { select: { id: true, name: true } } },
           where,
           orderBy: [{ [query.sort]: query.direction }, { id: "asc" }],
           ...pageValues(query),

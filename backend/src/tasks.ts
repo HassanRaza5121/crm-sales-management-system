@@ -194,6 +194,7 @@ class TaskService {
     const [items, total] = await this.database.$transaction(
       [
         this.database.task.findMany({
+          include: { assignee: { select: { id: true, name: true } } },
           where,
           ...pageValues(query),
           orderBy: [{ dueDate: query.direction }, { id: "asc" }],
@@ -208,6 +209,7 @@ class TaskService {
   async get(user: Account, id: string): Promise<Task> {
     const task = await this.database.task.findFirst({
       where: { ...taskScope(user), id },
+      include: { assignee: { select: { id: true, name: true } } },
     });
     if (!task) throw new NotFoundException("Task not found");
     return task;

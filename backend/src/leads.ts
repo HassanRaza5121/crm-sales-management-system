@@ -170,7 +170,12 @@ const detail = {
   company: true,
   contact: true,
   tasks: { where: { archivedAt: null }, orderBy: { dueDate: "asc" }, take: 20 },
-  activities: { orderBy: { createdAt: "desc" }, take: 20 },
+  owner: { select: { id: true, name: true } },
+  activities: {
+    include: { author: { select: { id: true, name: true } } },
+    orderBy: { createdAt: "desc" },
+    take: 20,
+  },
   deals: {
     where: { archivedAt: null },
     orderBy: { createdAt: "desc" },
@@ -222,6 +227,7 @@ class LeadRepository {
     const [items, total] = await this.database.$transaction(
       [
         this.database.lead.findMany({
+          include: { owner: { select: { id: true, name: true } } },
           where,
           orderBy: [{ [query.sort]: query.direction }, { id: "asc" }],
           ...pageValues(query),
