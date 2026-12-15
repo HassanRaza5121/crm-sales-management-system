@@ -93,4 +93,28 @@ describe("authentication and administration", () => {
       .send({ email: representativeEmail, password })
       .expect(401);
   });
+
+  it("changes a password only with the current password and invalidates old sessions", async () => {
+    const http = request(app.getHttpServer());
+    const newPassword = "synthetic replacement password";
+    await http
+      .post("/auth/password")
+      .auth(adminToken, { type: "bearer" })
+      .send({ currentPassword: "incorrect", newPassword })
+      .expect(400);
+    await http
+      .post("/auth/password")
+      .auth(adminToken, { type: "bearer" })
+      .send({ currentPassword: password, newPassword })
+      .expect(204);
+    await http.get("/auth/me").auth(adminToken, { type: "bearer" }).expect(401);
+    const { email } = await database.user.findUniqueOrThrow({
+      where: { id: adminId },
+    });
+    await http.post("/auth/login").send({ email, password }).expect(401);
+    await http
+      .post("/auth/login")
+      .send({ email, password: newPassword })
+      .expect(200);
+  });
 });

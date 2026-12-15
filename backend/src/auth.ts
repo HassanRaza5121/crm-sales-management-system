@@ -1,5 +1,7 @@
 import {
   Body,
+  BadRequestException,
+  ConflictException,
   CanActivate,
   Controller,
   createParamDecorator,
@@ -17,7 +19,7 @@ import { JwtModule, JwtService } from "@nestjs/jwt";
 import { ApiBearerAuth, ApiProperty, ApiTags } from "@nestjs/swagger";
 import { Throttle, ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { Prisma, Role } from "@prisma/client";
-import { compare } from "bcrypt";
+import { compare, hash } from "bcrypt";
 import { IsEmail, IsString, MaxLength, MinLength } from "class-validator";
 import { Request } from "express";
 import { readConfig } from "./config";
@@ -61,6 +63,20 @@ class Credentials {
   password!: string;
 }
 
+class PasswordChange {
+  @ApiProperty({ format: "password" })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(72)
+  currentPassword!: string;
+
+  @ApiProperty({ format: "password", minLength: 12 })
+  @IsString()
+  @MinLength(12)
+  @MaxLength(72)
+  newPassword!: string;
+}
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -73,7 +89,7 @@ export class AuthService {
   ): Promise<{ accessToken: string; user: Account }> {
     const record = await this.database.user.findUnique({
       where: { email: input.email.trim().toLowerCase() },
-      select: { ...publicUser, passwordHash: true },
+      select: { ...publicUser, passwordHash: true, sessionVersion: true },
     });
     const valid = await compare(
       input.password,
@@ -85,9 +101,46 @@ export class AuthService {
     }
     const { id, name, email, role, active, createdAt, updatedAt } = record;
     return {
-      accessToken: await this.jwt.signAsync({ sub: id }),
+      accessToken: await this.jwt.signAsync({
+        sub: id,
+        ver: record.sessionVersion,
+      }),
       user: { id, name, email, role, active, createdAt, updatedAt },
     };
+  }
+
+  async changePassword(user: Account, input: PasswordChange): Promise<void> {
+    if (
+      Buffer.byteLength(input.currentPassword) > 72 ||
+      Buffer.byteLength(input.newPassword) > 72
+    ) {
+      throw new BadRequestException("Passwords must be at most 72 bytes");
+    }
+    if (input.currentPassword === input.newPassword)
+      throw new BadRequestException("Choose a different password");
+    const record = await this.database.user.findUnique({
+      where: { id: user.id },
+      select: { passwordHash: true, sessionVersion: true },
+    });
+    if (
+      !record ||
+      !(await compare(input.currentPassword, record.passwordHash))
+    ) {
+      throw new BadRequestException("Current password is incorrect");
+    }
+    const result = await this.database.user.updateMany({
+      where: {
+        id: user.id,
+        active: true,
+        sessionVersion: record.sessionVersion,
+      },
+      data: {
+        passwordHash: await hash(input.newPassword, 12),
+        sessionVersion: { increment: 1 },
+      },
+    });
+    if (result.count !== 1)
+      throw new ConflictException("Account changed. Sign in again and retry.");
   }
 }
 
@@ -112,11 +165,14 @@ class JwtAuthGuard implements CanActivate {
       request.headers.authorization ?? "",
     )?.[1];
     if (!token) throw new UnauthorizedException();
-    let claims: { sub?: unknown };
+    let claims: { sub?: unknown; ver?: unknown };
     try {
-      claims = await this.jwt.verifyAsync<{ sub?: unknown }>(token, {
-        algorithms: ["HS256"],
-      });
+      claims = await this.jwt.verifyAsync<{ sub?: unknown; ver?: unknown }>(
+        token,
+        {
+          algorithms: ["HS256"],
+        },
+      );
     } catch {
       throw new UnauthorizedException();
     }
@@ -124,10 +180,12 @@ class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException();
     const user = await this.database.user.findUnique({
       where: { id: claims.sub },
-      select: publicUser,
+      select: { ...publicUser, sessionVersion: true },
     });
     if (!user?.active) throw new UnauthorizedException();
-    request.user = user;
+    const { sessionVersion, ...account } = user;
+    if (sessionVersion !== (claims.ver ?? 0)) throw new UnauthorizedException();
+    request.user = account;
     return true;
   }
 }
@@ -157,6 +215,17 @@ class AuthController {
   @HttpCode(200)
   login(@Body() input: Credentials): ReturnType<AuthService["login"]> {
     return this.auth.login(input);
+  }
+
+  @ApiBearerAuth()
+  @Throttle({ default: { limit: 8, ttl: 60_000 } })
+  @Post("password")
+  @HttpCode(204)
+  password(
+    @CurrentUser() user: Account,
+    @Body() input: PasswordChange,
+  ): Promise<void> {
+    return this.auth.changePassword(user, input);
   }
 
   @ApiBearerAuth()

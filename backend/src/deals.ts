@@ -37,6 +37,7 @@ import {
   MinLength,
 } from "class-validator";
 import { Account, CurrentUser } from "./auth";
+import { notify } from "./notifications";
 import { Database } from "./database";
 import { validateDirectoryLinks } from "./directory";
 import { ownedBy, resolveOwner, validateOwner } from "./leads";
@@ -298,7 +299,7 @@ class DealsService {
         throw new ConflictException(
           "Deal changed. Reload the deal and try again",
         );
-      await tx.dealStageHistory.create({
+      const history = await tx.dealStageHistory.create({
         data: {
           dealId: id,
           actorId: user.id,
@@ -306,6 +307,26 @@ class DealsService {
           toStage: stage,
         },
       });
+      if (stage === DealStage.PROPOSAL) {
+        await tx.task.createMany({
+          data: {
+            title: "Follow up on the proposal",
+            dueDate: new Date(Date.now() + 3 * 86_400_000),
+            assigneeId: deal.ownerId,
+            dealId: id,
+            automationKey: `deal-proposal:${id}`,
+          },
+          skipDuplicates: true,
+        });
+      }
+      if (stage === DealStage.WON) {
+        await notify(tx, {
+          recipientId: deal.ownerId,
+          kind: "DEAL_WON",
+          recordId: id,
+          eventKey: `deal-won:${history.id}`,
+        });
+      }
       return tx.deal.findUniqueOrThrow({ where: { id } });
     });
   }

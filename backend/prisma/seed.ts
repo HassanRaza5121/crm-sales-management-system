@@ -32,6 +32,8 @@ async function seed(): Promise<void> {
     : await hash(password("SEED_REP_PASSWORD"), 12);
 
   await database.$transaction(async (tx) => {
+    if (adminOnly && (await tx.user.count({ where: { role: Role.ADMIN } })) > 0)
+      return;
     await tx.user.upsert({
       where: { email },
       update: {},

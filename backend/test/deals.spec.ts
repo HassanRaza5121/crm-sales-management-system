@@ -42,6 +42,7 @@ describe("deal HTTP API", () => {
 
   afterAll(async () => {
     if (dealId) {
+      await api.database.task.deleteMany({ where: { dealId } });
       await api.database.dealStageHistory.deleteMany({ where: { dealId } });
       await api.database.deal.delete({ where: { id: dealId } });
     }
@@ -111,6 +112,27 @@ describe("deal HTTP API", () => {
       actorId: owner.id,
     });
     expect(detail.body.wonAt).toBeTruthy();
+    expect(detail.body.tasks).toEqual([
+      expect.objectContaining({
+        title: "Follow up on the proposal",
+        assigneeId: owner.id,
+      }),
+    ]);
+    const inbox = await api.as(owner, http.get("/notifications")).expect(200);
+    expect(inbox.body.items).toEqual([
+      expect.objectContaining({ kind: "DEAL_WON", recordId: dealId }),
+    ]);
+    const noticeId = inbox.body.items[0].id as string;
+    await api
+      .as(other, http.patch(`/notifications/${noticeId}/read`))
+      .expect(204);
+    const unread = await api.as(owner, http.get("/notifications")).expect(200);
+    expect(unread.body.unread).toBe(1);
+    await api
+      .as(owner, http.patch(`/notifications/${noticeId}/read`))
+      .expect(204);
+    const read = await api.as(owner, http.get("/notifications")).expect(200);
+    expect(read.body.unread).toBe(0);
     await api
       .as(owner, http.patch(`/deals/${dealId}/stage`))
       .send({ stage: DealStage.NEW_OPPORTUNITY })
