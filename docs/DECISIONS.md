@@ -53,3 +53,7 @@ The frontend stores the short-lived token in sessionStorage and restores the acc
 ## Currency display
 
 The demo displays all estimated and aggregate deal values in USD. The database stores fixed-precision amounts. The single-workspace brief has no currency conversion requirement.
+
+## Prisma CLI dependency patches
+
+The release pins patched `deepmerge-ts` and `effect` versions only under `@prisma/config`. This addresses the production dependency audit while preserving the Prisma 6 schema and generated client. Release verification exercises a fresh install, client generation, migrations and seeding with those overrides.
