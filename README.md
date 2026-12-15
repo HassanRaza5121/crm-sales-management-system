@@ -1,25 +1,100 @@
-# CRM Sales Management System
+# Relay CRM
 
-A single-workspace CRM for small sales teams, with lead and company management, a deal pipeline, follow-up tasks, sales reporting and Gemini-assisted drafting.
+A CRM for one small sales team. Manage leads, companies, and contacts, move deals through a recorded sales pipeline, and track follow-up work. Administrators see team-wide metrics and manage accounts. Representatives work with their assigned sales records and tasks.
 
-The application uses NestJS, Prisma and PostgreSQL on the backend and Next.js with Tailwind CSS on the frontend.
+Qualifying a lead schedules one follow-up task for its owner, due in 48 hours. Gemini can summarize a lead and help draft an editable sales email. The application leaves sending to the representative.
 
-See [the assessment](docs/ASSESSMENT.md) and [implementation roadmap](docs/PROGRESS.md).
+## Prerequisites
 
-## Backend setup
+- Node.js 22 or newer and npm
+- PostgreSQL 14 or newer with a database for the application and a separate database for integration tests
+- A Google Gemini API key for live assistant requests
 
-Use Node.js 22 or newer and a PostgreSQL database. From `backend/`, run `npm ci` and copy `.env.example` to `.env`. Set `DATABASE_URL`, a random `JWT_SECRET` of at least 32 bytes, and `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` and `SEED_REP_PASSWORD` for the synthetic seed. Seed passwords must be at least 12 characters and at most 72 bytes.
+## Start the API
 
-Run `npx prisma migrate deploy`, `npm run db:seed`, `npm run build`, and `npm start`. The API defaults to port 3001. Health is at `/health` and Swagger is at `/api/docs`.
+Run the following from the repository root.
 
-Run `npm run lint`, `npm run typecheck`, `npm run build`, and `npm test` to verify the backend.
+```sh
+cd backend
+npm ci
+cp .env.example .env
+```
 
-API integration tests require a separate migrated PostgreSQL database. Put its URL in `backend/.env.test` with a test-only `JWT_SECRET`, run `DATABASE_URL=<test-database-url> npx prisma migrate deploy` from `backend/`, and run `npm test`. Integration tests generate and clean up their own records.
+Set the values in `backend/.env`.
 
-Set `GEMINI_API_KEY` in `backend/.env` to enable the assistant. Only the backend needs this variable. On a network that supplies an HTTPS proxy, start Node with environment proxy support, for example `NODE_USE_ENV_PROXY=1 npm start` on Node.js 24.
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL URL for the CRM database |
+| `JWT_SECRET` | Signing secret of at least 32 bytes, generated locally |
+| `JWT_EXPIRES_IN` | Optional token lifetime in seconds, defaults to 3,600 |
+| `GEMINI_API_KEY` | Enables live assistant requests |
+| `PORT` | Optional API port, defaults to 3001 |
+| `FRONTEND_ORIGIN` | Optional exact browser origin, defaults to `http://localhost:3000` |
+| `SEED_ADMIN_EMAIL` | Email address for the seeded administrator |
+| `SEED_ADMIN_PASSWORD` | Password you choose for the seeded administrator |
+| `SEED_REP_PASSWORD` | Password you choose for the two synthetic representatives |
 
-## Frontend setup
+Use at least 12 characters and at most 72 bytes for seed passwords. If OpenSSL is available, `openssl rand -hex 32` produces a suitable JWT secret.
 
-In a second terminal, open `frontend/` and run `npm ci` and `npm run dev`. Open `http://localhost:3000` and sign in with the seeded administrator email and password. The frontend uses `http://localhost:3001` by default. If you move the API, set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` and set the backend's `FRONTEND_ORIGIN` to the exact browser origin.
+```sh
+npx prisma migrate deploy
+npm run db:seed
+npm run build
+npm start
+```
 
-Run `npm run lint`, `npm run typecheck`, and `npm run build` from `frontend/` to verify the frontend.
+The default API address is `http://localhost:3001`. Open `/api/docs` for Swagger, `/api/docs-json` for the specification, or `/health` for the HTTP health endpoint. On Node.js 24 with an HTTPS proxy configured, start with `NODE_USE_ENV_PROXY=1 npm start`.
+
+## Start the frontend
+
+From the repository root, open a second terminal.
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open `http://localhost:3000`. Sign in as the administrator using the email and password you set when seeding, or as `alex@example.test` or `sam@example.test` with `SEED_REP_PASSWORD`. The seed contains synthetic data and can be run again without duplicating records. Existing account passwords are preserved on subsequent seed runs.
+
+The browser defaults to `http://localhost:3001` for API calls. To change it, set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` and use the matching frontend origin in the backend configuration. For a production-mode local build, run `npm run build` and `npm start` from `frontend/`.
+
+## Verify
+
+Create `backend/.env.test` with a separate migrated database URL and a distinct test-only `JWT_SECRET`.
+
+```sh
+cd backend
+node --env-file=.env.test node_modules/prisma/build/index.js migrate deploy
+npm run lint
+npm run typecheck
+npm run build
+npm test -- --coverage
+```
+
+Run the browser checks with the frontend and a seeded demo API running. Use the administrator credentials chosen for that demo database. Browser checks create and archive synthetic records there.
+
+```sh
+cd frontend
+npx playwright install chromium
+npm run lint
+npm run typecheck
+npm run build
+CRM_E2E_EMAIL="your-seed-admin-email" CRM_E2E_PASSWORD="your-seed-admin-password" npm test
+```
+
+Set `CRM_E2E_CHROMIUM` to use an installed Chromium binary or `CRM_E2E_URL` to test a different frontend URL. Automated assistant tests use mocked credentials and responses. The [demo walkthrough](docs/DEMO_CHECKLIST.md) covers live inference and the main CRM journey.
+
+## Repository guide
+
+- `backend/` holds the NestJS API, Prisma schema, migrations, seed and integration tests.
+- `frontend/` holds the Next.js App Router UI and Playwright tests.
+- [Database relationships](docs/ERD.md)
+- [API examples](docs/API_EXAMPLES.md)
+- [Design decisions](docs/DECISIONS.md)
+- [Assessment](docs/ASSESSMENT.md)
+- [Interview notes](docs/INTERVIEW_NOTES.md)
+
+## Scope
+
+Each installation serves one sales team and displays values in USD. The won-revenue range uses UTC calendar dates. The local demo uses short-lived bearer tokens stored in the browser tab and in-process rate limits. Gemini inference depends on network access, provider availability and the project's quota.
