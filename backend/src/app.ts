@@ -7,6 +7,7 @@ import { LeadsModule } from "./leads";
 import { DirectoryModule } from "./directory";
 import { DealsModule } from "./deals";
 import { FollowUpModule } from "./tasks";
+import { DashboardModule } from "./dashboard";
 
 @ApiTags("health")
 @Controller("health")
@@ -27,6 +28,7 @@ export class HealthController {
     DirectoryModule,
     DealsModule,
     FollowUpModule,
+    DashboardModule,
   ],
   controllers: [HealthController],
 })
