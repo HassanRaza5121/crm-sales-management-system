@@ -85,3 +85,9 @@ The repository documents the scope, workflow and technical decisions before impl
 - How does the UI handle an invalid deal transition? The API rejects it and the stage form shows the response without altering the history.
 - What happens when a task completes? The UI refreshes from persisted status and pending-only views omit the task.
 - What differs between the admin and representative dashboards? The API scopes the metrics and sends the per-representative table only for administrators.
+
+## Phase 15 · Assistant interface
+
+- Where does a draft live? In the browser view so a representative can edit and copy it.
+- How do people know a request is running? The active button reports progress and both generation controls are temporarily disabled.
+- How are browser tests deterministic? Playwright intercepts assistant replies. A separate synthetic live check exercised generation and clipboard output.
