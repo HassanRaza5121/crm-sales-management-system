@@ -23,5 +23,5 @@
 
 ## Current status
 
-- Phases 1–4 complete. Lead management, filtering, ownership and archival are verified.
-- Next step is phase 5, companies and contacts.
+- Phases 1–5 complete. Company and contact CRUD, directory scope and lead relationships are verified.
+- Next step is phase 6, deal pipeline and stage history.

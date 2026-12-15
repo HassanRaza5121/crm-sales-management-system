@@ -17,3 +17,7 @@ Short-lived bearer tokens identify the account by ID. The API checks its current
 ## Lead ownership
 
 Representatives create leads assigned to themselves and may read, edit and archive their own leads. Administrators can assign any active account. An inaccessible record returns 404, preventing callers from confirming another representative's lead exists. List ownership is injected independently of client filters.
+
+## Directory permissions
+
+Administrators create and archive shared companies and contacts. Representatives can view and edit records linked to their own active leads or deals, including the company of a linked contact. Related lists apply the same record scope. A company and a contact may be independently associated with a sale, which supports third-party contacts. New links require active, accessible targets.
