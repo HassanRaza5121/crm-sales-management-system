@@ -28,3 +28,20 @@
 - All 28 backend tests and three Playwright tests passed. Chromium also verified the live Gemini summary and editable email draft with clipboard copy.
 - Production dependency audits passed for both apps. The working tree and reachable Git history passed the credential scan.
 - The [README](../README.md) and [demo walkthrough](DEMO_CHECKLIST.md) describe how to run and review the release.
+
+## Render deployment
+
+- The `chore/deployment` branch adds the free web service and PostgreSQL Blueprint. Locally verified the same-origin health endpoint, login, and authenticated dashboard, along with migrations and administrator-only initialization on a new database.
+- Render registered the Blueprint but could not plan resource creation because the workspace requires billing information. Retry the existing Blueprint plan after billing setup, then review the proposed resources and confirm that Render serves the app.
+
+## Railway demo
+
+- The initial free trial deployment used `d8ac183` on `chore/deployment` with a separate PostgreSQL database and synthetic seed data.
+- Verified hosted sign-in, administrator and representative dashboard scope, a single automated follow-up after requalification, and live Gemini summary and email draft generation. Railway reported a zero-dollar current bill on the trial. Runtime secrets are stored in the Railway service environment.
+
+## Optional assessment improvements
+
+- Added lead CSV preview, import, and export, the deal board, assignment and won-deal notifications, explainable lead scoring, weekly sales reporting, and proposal-stage follow-up automation.
+- Added account password changes with session invalidation. The existing hosted database is preserved. For a real workspace, disable automatic demo seeding and change the initial sign-in details.
+- All 33 backend and four browser tests passed locally against PostgreSQL. A separate Chromium check moved a deal by dragging, received its won notification, and marked the inbox read.
+- Published and verified the updated [Railway workspace](https://relay-crm-demo.up.railway.app/login). It runs `f03e85f` from `feat/optional-improvements` with demo seeding disabled. The production migration retained the existing database records. Railway reported a zero-dollar current bill on the trial.

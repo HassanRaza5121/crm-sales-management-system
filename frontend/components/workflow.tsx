@@ -15,24 +15,64 @@ import {
 } from "@/lib/crm";
 import { useAuth } from "./auth";
 import { RecordDetail, RelatedRecords } from "./record-detail";
+import { DealBoard } from "./deal-board";
 import { RecordForm } from "./record-form";
 import { RecordList } from "./record-page";
 import { Badge, useToast } from "./ui";
 
 export function DealList() {
+  const [board, setBoard] = useState(false);
   return (
-    <RecordList
-      resource="deals"
-      ownerFilter
-      filters={[
-        { key: "stage", title: "Stage", options: dealStages },
-        {
-          key: "order",
-          title: "Sort",
-          options: ["Newest first", "Highest value", "Earliest close"],
-        },
-      ]}
-    />
+    <>
+      <div
+        className="inline-actions view-switch"
+        role="group"
+        aria-label="Deal view"
+      >
+        <button
+          type="button"
+          className={board ? "button" : "button button-primary"}
+          aria-pressed={!board}
+          onClick={() => setBoard(false)}
+        >
+          List
+        </button>
+        <button
+          type="button"
+          className={board ? "button button-primary" : "button"}
+          aria-pressed={board}
+          onClick={() => setBoard(true)}
+        >
+          Board
+        </button>
+      </div>
+      {board ? (
+        <>
+          <header className="page-heading">
+            <div>
+              <h1>Deal pipeline</h1>
+              <p>
+                Move deals between stages or open a card to see its history.
+              </p>
+            </div>
+          </header>
+          <DealBoard />
+        </>
+      ) : (
+        <RecordList
+          resource="deals"
+          ownerFilter
+          filters={[
+            { key: "stage", title: "Stage", options: dealStages },
+            {
+              key: "order",
+              title: "Sort",
+              options: ["Newest first", "Highest value", "Earliest close"],
+            },
+          ]}
+        />
+      )}
+    </>
   );
 }
 

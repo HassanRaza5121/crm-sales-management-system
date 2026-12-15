@@ -5,6 +5,7 @@ erDiagram
   USER ||--o{ LEAD : owns
   USER ||--o{ DEAL : owns
   USER ||--o{ TASK : receives
+  USER ||--o{ NOTIFICATION : receives
   USER ||--o{ ACTIVITY : authors
   USER ||--o{ DEAL_STAGE_HISTORY : records
   COMPANY |o--o{ CONTACT : employs

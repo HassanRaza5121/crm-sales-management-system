@@ -42,6 +42,9 @@ import {
   MinLength,
 } from "class-validator";
 import { Account, CurrentUser } from "./auth";
+import { notify } from "./notifications";
+import { randomUUID } from "node:crypto";
+import { LeadScore, scoreLead } from "./lead-score";
 import { Database } from "./database";
 import { validateDirectoryLinks } from "./directory";
 import {
@@ -118,7 +121,7 @@ class UpdateLead extends PartialType(CreateLead, {
 }) {}
 
 const sortFields = ["createdAt", "name", "status", "priority"] as const;
-class LeadQuery extends PageQuery {
+export class LeadQuery extends PageQuery {
   @ApiPropertyOptional({ enum: LeadStatus })
   @IsOptional()
   @IsEnum(LeadStatus)
@@ -185,20 +188,45 @@ const detail = {
 
 type LeadDetail = Prisma.LeadGetPayload<{ include: typeof detail }>;
 
+export function qualificationTask(lead: Lead): Prisma.TaskCreateManyInput {
+  return {
+    title: "Follow up with qualified lead",
+    dueDate: new Date(Date.now() + 2 * 86_400_000),
+    assigneeId: lead.ownerId,
+    leadId: lead.id,
+    automationKey: `lead-qualified:${lead.id}`,
+  };
+}
+
 async function scheduleQualification(
   tx: Prisma.TransactionClient,
   lead: Lead,
 ): Promise<void> {
   await tx.task.createMany({
-    data: {
-      title: "Follow up with qualified lead",
-      dueDate: new Date(Date.now() + 2 * 86_400_000),
-      assigneeId: lead.ownerId,
-      leadId: lead.id,
-      automationKey: `lead-qualified:${lead.id}`,
-    },
+    data: qualificationTask(lead),
     skipDuplicates: true,
   });
+}
+
+export function leadFilter(
+  user: Account,
+  query: LeadQuery,
+): Prisma.LeadWhereInput {
+  return {
+    archivedAt: null,
+    ...ownedBy(user),
+    AND: [
+      { status: query.status, source: query.source, ownerId: query.ownerId },
+      query.search
+        ? {
+            OR: [
+              { name: { contains: query.search, mode: "insensitive" } },
+              { email: { contains: query.search, mode: "insensitive" } },
+            ],
+          }
+        : {},
+    ],
+  };
 }
 
 @Injectable()
@@ -210,20 +238,7 @@ class LeadRepository {
   }
 
   async list(user: Account, query: LeadQuery): Promise<Page<Lead>> {
-    const where: Prisma.LeadWhereInput = {
-      ...this.where(user),
-      AND: [
-        { status: query.status, source: query.source, ownerId: query.ownerId },
-        query.search
-          ? {
-              OR: [
-                { name: { contains: query.search, mode: "insensitive" } },
-                { email: { contains: query.search, mode: "insensitive" } },
-              ],
-            }
-          : {},
-      ],
-    };
+    const where = leadFilter(user, query);
     const [items, total] = await this.database.$transaction(
       [
         this.database.lead.findMany({
@@ -268,10 +283,13 @@ export class LeadsService {
     return this.records.list(user, query);
   }
 
-  async get(user: Account, id: string): Promise<LeadDetail> {
+  async get(
+    user: Account,
+    id: string,
+  ): Promise<LeadDetail & { leadScore: LeadScore }> {
     const lead = await this.records.find(user, id);
     if (!lead) throw new NotFoundException("Lead not found");
-    return lead;
+    return { ...lead, leadScore: scoreLead(lead) };
   }
 
   async create(user: Account, input: CreateLead): Promise<Lead> {
@@ -289,6 +307,13 @@ export class LeadsService {
       });
       if (lead.status === LeadStatus.QUALIFIED)
         await scheduleQualification(tx, lead);
+      if (ownerId !== user.id)
+        await notify(tx, {
+          recipientId: ownerId,
+          kind: "LEAD_ASSIGNED",
+          recordId: lead.id,
+          eventKey: `lead-created:${lead.id}`,
+        });
       return lead;
     });
   }
@@ -305,7 +330,7 @@ export class LeadsService {
           async (tx) => {
             const previous = await tx.lead.findFirst({
               where,
-              select: { status: true },
+              select: { status: true, ownerId: true },
             });
             if (!previous) throw new NotFoundException("Lead not found");
             const lead = await tx.lead.update({
@@ -320,6 +345,14 @@ export class LeadsService {
               lead.status === LeadStatus.QUALIFIED
             ) {
               await scheduleQualification(tx, lead);
+            }
+            if (previous.ownerId !== lead.ownerId && lead.ownerId !== user.id) {
+              await notify(tx, {
+                recipientId: lead.ownerId,
+                kind: "LEAD_ASSIGNED",
+                recordId: lead.id,
+                eventKey: randomUUID(),
+              });
             }
             return lead;
           },
@@ -370,7 +403,7 @@ class LeadsController {
   get(
     @CurrentUser() user: Account,
     @Param("id", new ParseUUIDPipe()) id: string,
-  ): Promise<LeadDetail> {
+  ): ReturnType<LeadsService["get"]> {
     return this.leads.get(user, id);
   }
 

@@ -18,6 +18,7 @@ import { resourceConfig } from "@/lib/resources";
 import { useApi, useDebounced } from "@/lib/use-api";
 import { useAuth } from "./auth";
 import { RecordForm, RecordLookup } from "./record-form";
+import { LeadCsvActions } from "./lead-csv";
 import {
   Badge,
   DataTable,
@@ -133,14 +134,22 @@ export function RecordList({
           <h1>{config.plural}</h1>
           <p>{config.description}</p>
         </div>
-        {(!config.adminCreate || admin) && (
-          <button
-            className="button button-primary"
-            onClick={() => setEditing("new")}
-          >
-            <Plus size={17} aria-hidden /> New {config.singular.toLowerCase()}
-          </button>
-        )}
+        <div className="inline-actions">
+          {resource === "leads" && (
+            <LeadCsvActions
+              query={query.toString()}
+              onImport={result.refresh}
+            />
+          )}
+          {(!config.adminCreate || admin) && (
+            <button
+              className="button button-primary"
+              onClick={() => setEditing("new")}
+            >
+              <Plus size={17} aria-hidden /> New {config.singular.toLowerCase()}
+            </button>
+          )}
+        </div>
       </header>
       <section className="card list-card" aria-label={config.plural}>
         <div className="table-tools">

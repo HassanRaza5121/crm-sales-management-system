@@ -86,9 +86,47 @@ function money(value: Prisma.Decimal | null | undefined): string {
   return value?.toFixed(2) ?? "0.00";
 }
 
+interface TrendPoint {
+  week: string;
+  leads: number;
+  wonDeals: number;
+  wonValue: string;
+}
+
 @Injectable()
 class DashboardRepository {
   constructor(readonly database: Database) {}
+
+  trends(user: Account, range: Range): Promise<TrendPoint[]> {
+    const owner =
+      user.role === Role.REP
+        ? Prisma.sql`AND "ownerId" = ${user.id}::uuid`
+        : Prisma.empty;
+    return this.database.$queryRaw<TrendPoint[]>`
+      WITH weeks AS (
+        SELECT generate_series(
+          date_trunc('week', ${range.from}::date::timestamp),
+          date_trunc('week', ${range.to}::date::timestamp), interval '1 week'
+        ) AS week
+      ), leads AS (
+        SELECT date_trunc('week', "createdAt") AS week, count(*)::int AS count
+        FROM "Lead"
+        WHERE "archivedAt" IS NULL AND "createdAt" >= ${range.start} AND "createdAt" < ${range.endExclusive}
+          ${owner}
+        GROUP BY 1
+      ), won AS (
+        SELECT date_trunc('week', "wonAt") AS week, count(*)::int AS count, sum(value) AS value
+        FROM "Deal"
+        WHERE "archivedAt" IS NULL AND stage = 'WON' AND "wonAt" >= ${range.start} AND "wonAt" < ${range.endExclusive}
+          ${owner}
+        GROUP BY 1
+      )
+      SELECT to_char(weeks.week, 'YYYY-MM-DD') AS week, coalesce(leads.count, 0) AS leads,
+             coalesce(won.count, 0) AS "wonDeals", coalesce(won.value, 0.00)::text AS "wonValue"
+      FROM weeks LEFT JOIN leads USING (week) LEFT JOIN won USING (week)
+      ORDER BY weeks.week
+    `;
+  }
 
   async read(
     user: Account,
@@ -237,6 +275,19 @@ class DashboardRepository {
 class DashboardService {
   constructor(private readonly repository: DashboardRepository) {}
 
+  trends(user: Account, query: DashboardQuery): Promise<TrendPoint[]> {
+    const range = dateRange(query, new Date());
+    if (
+      range.endExclusive.getTime() - range.start.getTime() >
+      366 * 86_400_000
+    ) {
+      throw new BadRequestException(
+        "Choose at most 366 days for weekly trends",
+      );
+    }
+    return this.repository.trends(user, range);
+  }
+
   async get(
     user: Account,
     query: DashboardQuery,
@@ -266,6 +317,14 @@ class DashboardService {
 @Controller("dashboard")
 class DashboardController {
   constructor(private readonly dashboard: DashboardService) {}
+
+  @Get("trends")
+  trends(
+    @CurrentUser() user: Account,
+    @Query() query: DashboardQuery,
+  ): Promise<TrendPoint[]> {
+    return this.dashboard.trends(user, query);
+  }
 
   @Get()
   summary(
