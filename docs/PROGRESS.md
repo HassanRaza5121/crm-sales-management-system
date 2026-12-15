@@ -28,3 +28,8 @@
 - All 28 backend tests and three Playwright tests passed. Chromium also verified the live Gemini summary and editable email draft with clipboard copy.
 - Production dependency audits passed for both apps. The working tree and reachable Git history passed the credential scan.
 - The [README](../README.md) and [demo walkthrough](DEMO_CHECKLIST.md) describe how to run and review the release.
+
+## Render deployment
+
+- The `chore/deployment` branch adds the free web service and PostgreSQL Blueprint. Locally verified the same-origin health endpoint, login, and authenticated dashboard, along with migrations and administrator-only initialization on a new database.
+- Render registered the Blueprint but could not plan resource creation because the workspace requires billing information. Retry the existing Blueprint plan after billing setup, then review the proposed resources and confirm that Render serves the app.
