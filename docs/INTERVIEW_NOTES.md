@@ -37,3 +37,9 @@ The repository documents the scope, workflow and technical decisions before impl
 - Why do stage changes have their own endpoint? The server can apply pipeline rules and enforce the audit transaction.
 - How are concurrent changes handled? The update compares the previous stage and modification timestamp before recording history.
 - What happens when an administrator reopens a won deal? The current win timestamp clears and the previous transition remains in history.
+
+## Phase 7 · Follow-up work
+
+- Why compute overdue at query time? A task becomes overdue as time passes, with no background job needed.
+- How does note access work? The parent is checked against the caller's sales scope before operations.
+- Why keep task links after archival? The original follow-up context remains present in the database.

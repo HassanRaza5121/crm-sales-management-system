@@ -25,3 +25,7 @@ Administrators create and archive shared companies and contacts. Representatives
 ## Deal stages
 
 Open deals advance one stage at a time or move directly to Lost. Only an administrator can reopen Won or Lost, which resets the deal to New Opportunity. A repeated request for the current stage succeeds without adding a history row. Updating the stage and inserting its history share a transaction. The API returns a conflict if another change wins the write race.
+
+## Follow-up access and time
+
+Tasks belong to their assignee and can link to multiple CRM records. Each new link must be visible to the person saving it. Administrators can assign work across the team without transferring ownership of the linked sales record. The current instant separates overdue pending tasks from upcoming tasks. Notes inherit read and write access from their parent lead or deal.
