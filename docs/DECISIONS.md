@@ -41,3 +41,7 @@ Gemini 3.5 Flash-Lite is the backend default. Each request sends the lead's firs
 ## Qualification follow-up
 
 The first qualification creates a task for the owner at the time of the transition, due 48 hours later. Initial creation as Qualified also triggers it. Lead writes and scheduling share one transaction. PostgreSQL enforces one automated task per lead, even after requalification or task archival. Serialization conflicts retry up to three times.
+
+## API boundary
+
+Browser CORS permits the configured frontend origin. Authentication and ownership checks still apply to every protected request. Login and assistant endpoints have tighter per-process rate limits. Protected responses use no-store, client errors share one shape, and database and provider internals stay out of client responses.
