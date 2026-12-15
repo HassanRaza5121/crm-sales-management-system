@@ -5,7 +5,11 @@ cd "$(dirname "$0")/.."
 (
   cd backend
   ./node_modules/.bin/prisma migrate deploy
-  npm run db:seed -- --admin-only
+  if [[ "${CRM_SEED_DEMO:-}" == "1" ]]; then
+    npm run db:seed
+  else
+    npm run db:seed -- --admin-only
+  fi
 )
 
 (
