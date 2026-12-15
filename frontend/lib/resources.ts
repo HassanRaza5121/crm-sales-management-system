@@ -1,5 +1,7 @@
 import {
   calendarDate,
+  localDate,
+  money,
   leadSources,
   leadStatuses,
   priorities,
@@ -75,7 +77,82 @@ const owner: Field = {
   admin: true,
 };
 
-export const resources: Partial<Record<Resource, ResourceConfig>> = {
+export const resources: Record<Resource, ResourceConfig> = {
+  deals: {
+    singular: "Deal",
+    plural: "Deals",
+    description:
+      "Track sales opportunities and move them through the pipeline.",
+    columns: [
+      { key: "title", title: "Opportunity" },
+      { key: "stage", title: "Stage", badge: true },
+      {
+        key: "value",
+        title: "Value",
+        format: ({ value }) => money(value ?? "0"),
+      },
+      {
+        key: "expectedCloseDate",
+        title: "Expected close",
+        format: ({ expectedCloseDate }) => calendarDate(expectedCloseDate),
+      },
+    ],
+    fields: [
+      { key: "title", title: "Title", required: true, max: 160 },
+      {
+        key: "value",
+        title: "Estimated value (USD)",
+        type: "number",
+        required: true,
+      },
+      {
+        key: "expectedCloseDate",
+        title: "Expected close date",
+        type: "date",
+        required: true,
+      },
+      { key: "leadId", title: "Lead", reference: "leads", required: true },
+      owner,
+      company,
+      contact,
+    ],
+    archive: "all",
+  },
+  tasks: {
+    singular: "Task",
+    plural: "Tasks",
+    description: "Plan follow-ups and check which tasks need attention.",
+    columns: [
+      { key: "title", title: "Task" },
+      { key: "status", title: "Status", badge: true },
+      {
+        key: "dueDate",
+        title: "Due date",
+        format: ({ dueDate }) => localDate(dueDate),
+      },
+    ],
+    fields: [
+      { key: "title", title: "Title", required: true, max: 160 },
+      {
+        key: "dueDate",
+        title: "Due date and time",
+        type: "datetime-local",
+        required: true,
+      },
+      { key: "assigneeId", title: "Assignee", reference: "users", admin: true },
+      { key: "leadId", title: "Lead", reference: "leads", nullable: true },
+      contact,
+      { key: "dealId", title: "Deal", reference: "deals", nullable: true },
+      {
+        key: "description",
+        title: "Description",
+        type: "textarea",
+        nullable: true,
+        max: 5000,
+      },
+    ],
+    archive: "all",
+  },
   leads: {
     singular: "Lead",
     plural: "Leads",
@@ -188,7 +265,5 @@ export const resources: Partial<Record<Resource, ResourceConfig>> = {
 };
 
 export function resourceConfig(resource: Resource): ResourceConfig {
-  const config = resources[resource];
-  if (!config) throw new Error("Unknown resource");
-  return config;
+  return resources[resource];
 }

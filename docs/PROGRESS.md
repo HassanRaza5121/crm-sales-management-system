@@ -23,5 +23,5 @@
 
 ## Current status
 
-- Phases 1–13 complete. Chromium verified creating and linking companies, contacts and leads, then recording activity.
-- Next step is phase 14, frontend pipeline, tasks and dashboard.
+- Phases 1–14 complete. Chromium verified pipeline, task completion, scoped dashboard, date filters and mobile navigation.
+- Next step is phase 15, frontend AI assistant.
