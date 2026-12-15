@@ -134,7 +134,7 @@ type Links = {
 };
 type ActivityTarget = { leadId: string } | { dealId: string };
 
-function taskScope(user: Account): Prisma.TaskWhereInput {
+function taskScope(user: Account): { archivedAt: null; assigneeId?: string } {
   return {
     archivedAt: null,
     assigneeId: user.role === Role.REP ? user.id : undefined,

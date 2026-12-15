@@ -37,3 +37,7 @@ The selected date range applies to won value using the current `wonAt` of a non-
 ## Assistant context and provider
 
 Gemini 3.5 Flash-Lite is the backend default. Each request sends the lead's first name, linked company name, status, source, priority and up to 1,600 characters of the saved lead note. Dedicated email and phone fields are excluded. The same values and common email or phone patterns are redacted from included text. Free text can still contain personal information, so use synthetic data for assessment demos. Structured replies are checked for required strings and length. Provider requests have a 12-second timeout. Assistant output is returned to the caller without writes or email delivery.
+
+## Qualification follow-up
+
+The first qualification creates a task for the owner at the time of the transition, due 48 hours later. Initial creation as Qualified also triggers it. Lead writes and scheduling share one transaction. PostgreSQL enforces one automated task per lead, even after requalification or task archival. Serialization conflicts retry up to three times.
