@@ -744,3 +744,44 @@ tbody tr:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.assistant-card {
+  grid-column: 1 / -1;
+}
+.assistant-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.assistant-panel {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  padding: 14px;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f9fbfc;
+}
+.assistant-panel h3 {
+  font-size: 15px;
+  font-weight: 650;
+}
+.assistant-summary {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.assistant-draft {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.assistant-draft label {
+  width: 100%;
+}
+@media (max-width: 660px) {
+  .assistant-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
