@@ -3,12 +3,25 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import {
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  X,
+  UsersRound,
+  Building2,
+  ContactRound,
+  ShieldCheck,
+} from "lucide-react";
 import { useAuth } from "./auth";
 import { Brand } from "./brand";
 
 const navigation = [
   { text: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { text: "Leads", href: "/leads", icon: UsersRound },
+  { text: "Companies", href: "/companies", icon: Building2 },
+  { text: "Contacts", href: "/contacts", icon: ContactRound },
+  { text: "Users", href: "/users", icon: ShieldCheck, admin: true },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -48,21 +61,23 @@ export function Shell({ children }: { children: ReactNode }) {
           <Brand />
         </Link>
         <nav aria-label="Workspace">
-          {navigation.map(({ text, href, icon: Icon }) => {
-            const active = path === href || path.startsWith(`${href}/`);
-            return (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setMenu(false)}
-                aria-current={active ? "page" : undefined}
-                className={active ? "nav-current" : ""}
-              >
-                <Icon size={18} aria-hidden />
-                {text}
-              </Link>
-            );
-          })}
+          {navigation
+            .filter((entry) => !entry.admin || user.role === "ADMIN")
+            .map(({ text, href, icon: Icon }) => {
+              const active = path === href || path.startsWith(`${href}/`);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => setMenu(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={active ? "nav-current" : ""}
+                >
+                  <Icon size={18} aria-hidden />
+                  {text}
+                </Link>
+              );
+            })}
         </nav>
         <div className="sidebar-footer">
           <span className="avatar" aria-hidden>

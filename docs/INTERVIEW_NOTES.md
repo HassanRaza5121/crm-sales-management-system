@@ -73,3 +73,9 @@ The repository documents the scope, workflow and technical decisions before impl
 - How does a private page handle a direct visit? The workspace waits for the session check before rendering protected content and sends unauthenticated users to sign-in.
 - Where does the browser store the token? In sessionStorage, limited to the browser tab's session lifecycle.
 - Why check the session after reload? The backend may have rejected an expired token or deactivated the account.
+
+## Phase 13 · CRM screens
+
+- Why debounce list search? It keeps typing responsive and limits requests while the user is entering a term.
+- Why show API errors by the form? Users can correct validation errors without leaving the current record.
+- How does list pagination work? The frontend sends the selected page, filters and ordering to the API, which returns records and a matching count.

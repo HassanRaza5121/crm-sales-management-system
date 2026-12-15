@@ -1,0 +1,51 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useAuth } from "@/components/auth";
+import { api } from "./api";
+import { message } from "./crm";
+
+export function useApi<T>(path: string | null) {
+  const token = useAuth().session?.token;
+  const [version, setVersion] = useState(0);
+  const [response, setResponse] = useState<{
+    key: string;
+    data?: T;
+    error?: string;
+  }>();
+  const key = `${version}:${path}`;
+  useEffect(() => {
+    if (!path || !token) return;
+    const controller = new AbortController();
+    async function load(route: string, accessToken: string) {
+      try {
+        const data = await api<T>(route, {
+          token: accessToken,
+          signal: controller.signal,
+        });
+        if (!controller.signal.aborted) setResponse({ key, data });
+      } catch (error) {
+        if (!controller.signal.aborted)
+          setResponse({ key, error: message(error) });
+      }
+    }
+    void load(path, token);
+    return () => controller.abort();
+  }, [key, path, token]);
+  const current = response?.key === key ? response : undefined;
+  return {
+    data: current?.data,
+    error: current?.error,
+    loading: Boolean(path && token && !current),
+    refresh: () => setVersion((previous) => previous + 1),
+  };
+}
+
+export function useDebounced(value: string, milliseconds = 300): string {
+  const [current, setCurrent] = useState(value);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setCurrent(value), milliseconds);
+    return () => window.clearTimeout(timer);
+  }, [milliseconds, value]);
+  return current;
+}

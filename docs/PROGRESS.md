@@ -23,5 +23,5 @@
 
 ## Current status
 
-- Phases 1–12 complete. Frontend builds cleanly and browser sign-in, restoration and sign-out are verified.
-- Next step is phase 13, frontend CRM management.
+- Phases 1–13 complete. Chromium verified creating and linking companies, contacts and leads, then recording activity.
+- Next step is phase 14, frontend pipeline, tasks and dashboard.
