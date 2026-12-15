@@ -91,3 +91,9 @@ The repository documents the scope, workflow and technical decisions before impl
 - Where does a draft live? In the browser view so a representative can edit and copy it.
 - How do people know a request is running? The active button reports progress and both generation controls are temporarily disabled.
 - How are browser tests deterministic? Playwright intercepts assistant replies. A separate synthetic live check exercised generation and clipboard output.
+
+## Phase 16 · Release verification
+
+- How do you know setup works outside the original working tree? A fresh checkout installed both lockfiles, migrated and seeded new PostgreSQL databases, and ran both production builds and test suites.
+- What was tested with live data from the provider? The summary and draft used a synthetic lead. Chromium exercised editing the draft and copying it after the real response.
+- Where are the project boundaries documented? The setup and remaining constraints are in the README, design tradeoffs in Decisions, and the main workflow in the demo walkthrough.

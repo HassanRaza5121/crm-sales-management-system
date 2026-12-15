@@ -2,26 +2,29 @@
 
 ## Roadmap
 
-| # | Phase | Branch | Tag |
-|---|-------|--------|-----|
-| 1 | Repository Foundation & Documentation | chore/repository-foundation | v0.1.0 |
-| 2 | Backend Foundation & Database Schema | feat/backend-foundation-database | v0.2.0 |
-| 3 | Authentication & User Management | feat/auth-user-management | v0.3.0 |
-| 4 | Lead Management | feat/lead-management | v0.4.0 |
-| 5 | Companies & Contacts | feat/companies-contacts | v0.5.0 |
-| 6 | Deal Pipeline & Stage History | feat/deal-pipeline | v0.6.0 |
-| 7 | Tasks & Activities | feat/tasks-activities | v0.7.0 |
-| 8 | Dashboard & Analytics | feat/dashboard-analytics | v0.8.0 |
-| 9 | AI Assistant Integration | feat/ai-assistant | v0.9.0 |
-| 10 | Lead Qualification Automation | feat/qualification-automation | v0.10.0 |
-| 11 | Backend Quality & Security Hardening | chore/backend-hardening | v0.11.0 |
-| 12 | Frontend Foundation & Authentication | feat/frontend-foundation-auth | v0.12.0 |
-| 13 | Frontend CRM Management | feat/frontend-crm-management | v0.13.0 |
-| 14 | Frontend Pipeline, Tasks & Dashboard | feat/frontend-pipeline-dashboard | v0.14.0 |
-| 15 | Frontend AI Assistant | feat/frontend-ai-assistant | v0.15.0 |
-| 16 | Release Preparation & Documentation | chore/release-preparation | v1.0.0 |
+| # | Phase | Branch | Tag | Status |
+|---|-------|--------|-----|---|
+| 1 | Repository Foundation & Documentation | chore/repository-foundation | v0.1.0 | Complete |
+| 2 | Backend Foundation & Database Schema | feat/backend-foundation-database | v0.2.0 | Complete |
+| 3 | Authentication & User Management | feat/auth-user-management | v0.3.0 | Complete |
+| 4 | Lead Management | feat/lead-management | v0.4.0 | Complete |
+| 5 | Companies & Contacts | feat/companies-contacts | v0.5.0 | Complete |
+| 6 | Deal Pipeline & Stage History | feat/deal-pipeline | v0.6.0 | Complete |
+| 7 | Tasks & Activities | feat/tasks-activities | v0.7.0 | Complete |
+| 8 | Dashboard & Analytics | feat/dashboard-analytics | v0.8.0 | Complete |
+| 9 | AI Assistant Integration | feat/ai-assistant | v0.9.0 | Complete |
+| 10 | Lead Qualification Automation | feat/qualification-automation | v0.10.0 | Complete |
+| 11 | Backend Quality & Security Hardening | chore/backend-hardening | v0.11.0 | Complete |
+| 12 | Frontend Foundation & Authentication | feat/frontend-foundation-auth | v0.12.0 | Complete |
+| 13 | Frontend CRM Management | feat/frontend-crm-management | v0.13.0 | Complete |
+| 14 | Frontend Pipeline, Tasks & Dashboard | feat/frontend-pipeline-dashboard | v0.14.0 | Complete |
+| 15 | Frontend AI Assistant | feat/frontend-ai-assistant | v0.15.0 | Complete |
+| 16 | Release Preparation & Documentation | chore/release-preparation | v1.0.0 | Complete |
 
 ## Current status
 
-- Phases 1–15 complete. Three Playwright checks pass, and Chromium verified live AI generation, editing and copying.
-- Next step is phase 16, release preparation and documentation.
+- All 16 phases are complete with release tag `v1.0.0`.
+- A fresh checkout verified dependency installation, PostgreSQL migrations and seeding, and production startup. Both apps passed lint, type checking and build.
+- All 28 backend tests and three Playwright tests passed. Chromium also verified the live Gemini summary and editable email draft with clipboard copy.
+- Production dependency audits passed for both apps. The working tree and reachable Git history passed the credential scan.
+- The [README](../README.md) and [demo walkthrough](DEMO_CHECKLIST.md) describe how to run and review the release.
