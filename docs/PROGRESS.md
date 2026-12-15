@@ -23,5 +23,5 @@
 
 ## Current status
 
-- Phases 1–14 complete. Chromium verified pipeline, task completion, scoped dashboard, date filters and mobile navigation.
-- Next step is phase 15, frontend AI assistant.
+- Phases 1–15 complete. Three Playwright checks pass, and Chromium verified live AI generation, editing and copying.
+- Next step is phase 16, release preparation and documentation.

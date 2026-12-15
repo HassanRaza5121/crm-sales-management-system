@@ -1,4 +1,4 @@
-import { SalesDetail } from "@/components/workflow";
+import { LeadDetail } from "@/components/lead-detail";
 
 export default async function Page({
   params,
@@ -6,5 +6,5 @@ export default async function Page({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <SalesDetail resource="leads" id={id} />;
+  return <LeadDetail id={id} />;
 }
