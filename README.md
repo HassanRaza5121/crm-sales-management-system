@@ -59,6 +59,12 @@ Open `http://localhost:3000`. Sign in as the administrator using the email and p
 
 The browser defaults to `http://localhost:3001` for API calls. To change it, set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` and use the matching frontend origin in the backend configuration. For a production-mode local build, run `npm run build` and `npm start` from `frontend/`.
 
+If the host exposes only the frontend, set `CRM_API_ORIGIN` to the NestJS service's reachable origin in the Next.js build and runtime environments. Next.js forwards browser requests under `/crm-api` to that service. Keep the database URL, JWT signing secret, and Gemini key in the NestJS environment.
+
+## Render deployment
+
+The root `render.yaml` defines one Node.js web service and one PostgreSQL database. When creating the Blueprint, supply `SEED_ADMIN_EMAIL` and `GEMINI_API_KEY` in Render. Render generates the administrator password and JWT signing secret. Retrieve the initial password from the service's private environment settings. The startup script applies pending migrations and provisions the administrator without loading local demo records. The Blueprint uses the free plans. Render's free PostgreSQL databases expire after 30 days.
+
 ## Verify
 
 Create `backend/.env.test` with a separate migrated database URL and a distinct test-only `JWT_SECRET`.

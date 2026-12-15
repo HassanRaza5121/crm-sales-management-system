@@ -25,10 +25,11 @@ async function seed(): Promise<void> {
     throw new Error("Set a valid SEED_ADMIN_EMAIL");
   if (["alex@example.test", "sam@example.test"].includes(email))
     throw new Error("Use a distinct admin email");
-  const [adminHash, repHash] = await Promise.all([
-    hash(password("SEED_ADMIN_PASSWORD"), 12),
-    hash(password("SEED_REP_PASSWORD"), 12),
-  ]);
+  const adminOnly = process.argv.includes("--admin-only");
+  const adminHash = await hash(password("SEED_ADMIN_PASSWORD"), 12);
+  const repHash = adminOnly
+    ? null
+    : await hash(password("SEED_REP_PASSWORD"), 12);
 
   await database.$transaction(async (tx) => {
     await tx.user.upsert({
@@ -36,11 +37,12 @@ async function seed(): Promise<void> {
       update: {},
       create: {
         email,
-        name: "Demo Administrator",
+        name: adminOnly ? "Administrator" : "Demo Administrator",
         passwordHash: adminHash,
         role: Role.ADMIN,
       },
     });
+    if (repHash === null) return;
     const [alex, sam] = await Promise.all(
       [
         { name: "Alex Rivera", email: "alex@example.test" },

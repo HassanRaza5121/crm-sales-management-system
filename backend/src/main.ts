@@ -8,7 +8,7 @@ async function main(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   configureHttp(app, config.frontendOrigin);
   app.enableShutdownHooks();
-  await app.listen(config.port, "0.0.0.0");
+  await app.listen(config.port, process.env.BIND_HOST || "0.0.0.0");
 }
 
 void main();
