@@ -13,3 +13,9 @@ The repository documents the scope, workflow and technical decisions before impl
 - Why use a decimal for deal value? It preserves two decimal places through database aggregation.
 - Why enforce valid activity parents in PostgreSQL? The constraint also protects writes outside the HTTP API.
 - Why redact unexpected exceptions? The client needs a stable error shape, while database internals and configuration belong outside the response.
+
+## Phase 3 · Authentication and users
+
+- Why look up the user after verifying the JWT? An account can be deactivated before the token expires.
+- What happens when a login fails? The API returns the same message for an incorrect password, missing account or inactive account.
+- How is the password protected? bcrypt hashes it, and the Prisma public projection excludes the hash.

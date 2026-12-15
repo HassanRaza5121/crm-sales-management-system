@@ -13,3 +13,5 @@ Use Node.js 22 or newer and a PostgreSQL database. From `backend/`, run `npm ci`
 Run `npx prisma migrate deploy`, `npm run db:seed`, `npm run build`, and `npm start`. The API defaults to port 3001. Health is at `/health` and Swagger is at `/api/docs`.
 
 Run `npm run lint`, `npm run typecheck`, `npm run build`, and `npm test` to verify the backend.
+
+API integration tests require a separate migrated PostgreSQL database. Put its URL in `backend/.env.test` with a test-only `JWT_SECRET`, run `DATABASE_URL=<test-database-url> npx prisma migrate deploy` from `backend/`, and run `npm test`. Integration tests generate and clean up their own records.
