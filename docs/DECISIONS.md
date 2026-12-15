@@ -21,3 +21,7 @@ Representatives create leads assigned to themselves and may read, edit and archi
 ## Directory permissions
 
 Administrators create and archive shared companies and contacts. Representatives can view and edit records linked to their own active leads or deals, including the company of a linked contact. Related lists apply the same record scope. A company and a contact may be independently associated with a sale, which supports third-party contacts. New links require active, accessible targets.
+
+## Deal stages
+
+Open deals advance one stage at a time or move directly to Lost. Only an administrator can reopen Won or Lost, which resets the deal to New Opportunity. A repeated request for the current stage succeeds without adding a history row. Updating the stage and inserting its history share a transaction. The API returns a conflict if another change wins the write race.
