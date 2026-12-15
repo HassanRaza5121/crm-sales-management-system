@@ -65,6 +65,16 @@ If the host exposes only the frontend, set `CRM_API_ORIGIN` to the NestJS servic
 
 The root `render.yaml` defines one Node.js web service and one PostgreSQL database. When creating the Blueprint, supply `SEED_ADMIN_EMAIL` and `GEMINI_API_KEY` in Render. Render generates the administrator password and JWT signing secret. Retrieve the initial password from the service's private environment settings. The startup script applies pending migrations and provisions the administrator without loading local demo records. The Blueprint uses the free plans. Render's free PostgreSQL databases expire after 30 days.
 
+## Run a sales workspace
+
+Use **Account settings** to replace the initial password. This signs out prior sessions. Administrators can update their sign-in email, provision representatives, and deactivate unused accounts from **Users**. For a real workspace, leave `CRM_SEED_DEMO` unset or set it to `0` on the hosting service. In this mode startup applies migrations and creates an administrator only if the database has none. Previously saved records remain available for review and archival through the CRM.
+
+- **Leads** supports CSV validation, import, and export. Start with the template. Import checks each logical record and commits only if the entire file is valid. Export includes leads matching your filters and permissions.
+- **Deals → Board** groups deals by stage. Drag a card to an allowed stage or use its **Move to** control. Moving a deal into Proposal schedules a single follow-up due in three days.
+- **Notifications** collects lead assignments and won-deal events. The bell counts unread items, and individual or all items can be marked read.
+- **Lead score** explains the points for status, priority, available email and phone, and a linked company. It uses saved CRM fields and recalculates as they change.
+- **Weekly sales trends** follows the dashboard date range and shows new leads, won deals, and won value for each UTC week.
+
 ## Verify
 
 Create `backend/.env.test` with a separate migrated database URL and a distinct test-only `JWT_SECRET`.

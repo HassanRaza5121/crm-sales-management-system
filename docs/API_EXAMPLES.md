@@ -64,3 +64,10 @@ Monetary values in API responses are decimal strings. The assistant returns `sum
 | Assistant | `POST /leads/:id/ai/summary`, `POST /leads/:id/ai/email-draft` |
 
 Delete routes archive records and return 204. Errors share a JSON body with `statusCode` and `message`. The message is a string or a list of validation messages.
+
+## CSV, trends, and notifications
+
+- `POST /lead-csv` accepts `{"csv":"name,email,priority\nExample Person,person@example.test,HIGH\n","preview":true}`. The response lists validation messages by record number. Set `preview` to `false` to commit a fully valid file. `GET /lead-csv` downloads CSV and accepts the same search and filters as `GET /leads`.
+- `GET /dashboard/trends?from=2026-12-01&to=2026-12-31` returns weekly rows with `week`, `leads`, `wonDeals`, and the decimal string `wonValue`.
+- `GET /notifications?page=1&limit=15` returns the signed-in user's notifications and unread count. Use `PATCH /notifications/:id/read` or `PATCH /notifications/read` to mark one or all as read.
+- `GET /leads/:id` includes `leadScore` with a score and its contributing factors. `POST /auth/password` accepts `currentPassword` and `newPassword` and ends previously issued sessions on success.
