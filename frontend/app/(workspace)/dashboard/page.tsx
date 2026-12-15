@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
+import { SalesTrends } from "@/components/sales-trends";
 import { useAuth } from "@/components/auth";
 import { DataTable, StatusPanel } from "@/components/ui";
 import { calendarDate, label, leadStatuses, money } from "@/lib/crm";
@@ -97,9 +98,9 @@ export default function Dashboard() {
           <p>{admin ? "Team sales overview" : "Your sales overview"}</p>
         </div>
         <label className="filter-field">
-          <span>Won revenue period</span>
+          <span>Reporting period</span>
           <select
-            aria-label="Won revenue period"
+            aria-label="Reporting period"
             value={custom ? "custom" : "default"}
             onChange={(event) => {
               const next = event.target.value === "custom";
@@ -206,6 +207,7 @@ export default function Dashboard() {
               })}
             </div>
           </section>
+          <SalesTrends query={query.toString()} />
           {data.representatives && (
             <section className="card dashboard-section team-section">
               <div className="section-title">

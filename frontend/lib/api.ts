@@ -26,10 +26,10 @@ const base = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"
 ).replace(/\/$/, "");
 
-export async function api<T>(
+async function request(
   path: string,
   options: ApiOptions = {},
-): Promise<T> {
+): Promise<Response> {
   const headers = new Headers({ Accept: "application/json" });
   if (options.token) headers.set("Authorization", `Bearer ${options.token}`);
   if (options.body) headers.set("Content-Type", "application/json");
@@ -63,5 +63,18 @@ export async function api<T>(
       response.status,
     );
   }
+  return response;
+}
+
+export async function api<T>(path: string, options?: ApiOptions): Promise<T> {
+  const response = await request(path, options);
   return (response.status === 204 ? undefined : await response.json()) as T;
+}
+
+export async function apiText(
+  path: string,
+  options?: ApiOptions,
+): Promise<string> {
+  const response = await request(path, options);
+  return response.text();
 }

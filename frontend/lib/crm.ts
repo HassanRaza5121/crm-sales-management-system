@@ -27,6 +27,7 @@ export type Resource =
   "leads" | "companies" | "contacts" | "users" | "deals" | "tasks";
 
 export interface RecordItem {
+  leadScore?: LeadScore;
   id: string;
   name?: string;
   title?: string;
@@ -135,4 +136,9 @@ export function money(value: string): string {
     style: "currency",
     currency: "USD",
   }).format(Number(value));
+}
+
+export interface LeadScore {
+  score: number;
+  factors: { reason: string; points: number }[];
 }

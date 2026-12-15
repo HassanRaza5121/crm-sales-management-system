@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/auth";
 import { api } from "./api";
 import { message } from "./crm";
 
-export function useApi<T>(path: string | null) {
+export function useApi<T>(path: string | null, revision = 0) {
   const token = useAuth().session?.token;
   const [version, setVersion] = useState(0);
   const [response, setResponse] = useState<{
@@ -13,7 +13,8 @@ export function useApi<T>(path: string | null) {
     data?: T;
     error?: string;
   }>();
-  const key = `${version}:${path}`;
+  const key = `${version}:${revision}:${path}`;
+  const refresh = useCallback(() => setVersion((previous) => previous + 1), []);
   useEffect(() => {
     if (!path || !token) return;
     const controller = new AbortController();
@@ -37,7 +38,7 @@ export function useApi<T>(path: string | null) {
     data: current?.data,
     error: current?.error,
     loading: Boolean(path && token && !current),
-    refresh: () => setVersion((previous) => previous + 1),
+    refresh,
   };
 }
 

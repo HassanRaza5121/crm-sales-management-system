@@ -14,9 +14,11 @@ import {
   ListChecks,
   ContactRound,
   ShieldCheck,
+  Settings,
 } from "lucide-react";
 import { useAuth } from "./auth";
 import { Brand } from "./brand";
+import { NotificationBell } from "./inbox";
 
 const navigation = [
   { text: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -117,15 +119,30 @@ export function Shell({ children }: { children: ReactNode }) {
           <span className="topbar-path">
             {navigation.find(
               ({ href }) => path === href || path.startsWith(`${href}/`),
-            )?.text ?? "Workspace"}
+            )?.text ??
+              (path === "/settings"
+                ? "Account settings"
+                : path === "/notifications"
+                  ? "Notifications"
+                  : "Workspace")}
           </span>
-          <button
-            type="button"
-            className="button button-quiet"
-            onClick={logout}
-          >
-            <LogOut size={16} aria-hidden /> Sign out
-          </button>
+          <div className="topbar-actions">
+            <NotificationBell />
+            <Link
+              href="/settings"
+              className="icon-button"
+              aria-label="Account settings"
+            >
+              <Settings size={18} aria-hidden />
+            </Link>
+            <button
+              type="button"
+              className="button button-quiet"
+              onClick={logout}
+            >
+              <LogOut size={16} aria-hidden /> Sign out
+            </button>
+          </div>
         </header>
         <main id="main-content" className="main-content">
           {children}
