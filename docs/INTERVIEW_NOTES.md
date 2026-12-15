@@ -43,3 +43,9 @@ The repository documents the scope, workflow and technical decisions before impl
 - Why compute overdue at query time? A task becomes overdue as time passes, with no background job needed.
 - How does note access work? The parent is checked against the caller's sales scope before operations.
 - Why keep task links after archival? The original follow-up context remains present in the database.
+
+## Phase 8 · Dashboard
+
+- Why use group-by and aggregate queries? PostgreSQL can compute counts and sums without transferring individual records.
+- Why use an exclusive upper timestamp? Every instant on the inclusive final calendar day is included.
+- Does an administrator's total equal the sum of the representatives? It can also include administrator-owned records.

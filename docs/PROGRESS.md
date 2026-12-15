@@ -23,5 +23,5 @@
 
 ## Current status
 
-- Phases 1–7 complete. Tasks, due views and activity notes are verified.
-- Next step is phase 8, dashboard and analytics.
+- Phases 1–8 complete. Dashboard values and date filters are verified against persisted records.
+- Next step is phase 9, AI assistant integration.
