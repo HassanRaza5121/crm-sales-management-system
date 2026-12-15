@@ -5,6 +5,7 @@ import { AuthModule, Public } from "./auth";
 import { UsersModule } from "./users";
 import { LeadsModule } from "./leads";
 import { DirectoryModule } from "./directory";
+import { DealsModule } from "./deals";
 
 @ApiTags("health")
 @Controller("health")
@@ -23,6 +24,7 @@ export class HealthController {
     UsersModule,
     LeadsModule,
     DirectoryModule,
+    DealsModule,
   ],
   controllers: [HealthController],
 })

@@ -31,3 +31,9 @@ The repository documents the scope, workflow and technical decisions before impl
 - How does a representative gain directory access? A current relationship from one of their active leads or deals grants access.
 - Why scope related lists separately? A shared company can refer to leads owned by multiple representatives.
 - How can a contact be unlinked? An explicit null clears the company link, while an omitted field preserves it.
+
+## Phase 6 · Deal pipeline
+
+- Why do stage changes have their own endpoint? The server can apply pipeline rules and enforce the audit transaction.
+- How are concurrent changes handled? The update compares the previous stage and modification timestamp before recording history.
+- What happens when an administrator reopens a won deal? The current win timestamp clears and the previous transition remains in history.
