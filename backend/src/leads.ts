@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  ConflictException,
   Delete,
   ForbiddenException,
   Get,
@@ -179,6 +180,22 @@ const detail = {
 
 type LeadDetail = Prisma.LeadGetPayload<{ include: typeof detail }>;
 
+async function scheduleQualification(
+  tx: Prisma.TransactionClient,
+  lead: Lead,
+): Promise<void> {
+  await tx.task.createMany({
+    data: {
+      title: "Follow up with qualified lead",
+      dueDate: new Date(Date.now() + 2 * 86_400_000),
+      assigneeId: lead.ownerId,
+      leadId: lead.id,
+      automationKey: `lead-qualified:${lead.id}`,
+    },
+    skipDuplicates: true,
+  });
+}
+
 @Injectable()
 class LeadRepository {
   constructor(readonly database: Database) {}
@@ -253,28 +270,64 @@ export class LeadsService {
 
   async create(user: Account, input: CreateLead): Promise<Lead> {
     const ownerId = resolveOwner(user, input.ownerId);
-    await validateOwner(this.records.database, ownerId);
-    await validateDirectoryLinks(this.records.database, user, input);
-    return this.records.database.lead.create({
-      data: {
-        ...input,
-        email: input.email?.toLowerCase() ?? input.email,
-        ownerId,
-      },
+    const database = this.records.database;
+    await validateOwner(database, ownerId);
+    await validateDirectoryLinks(database, user, input);
+    return database.$transaction(async (tx) => {
+      const lead = await tx.lead.create({
+        data: {
+          ...input,
+          email: input.email?.toLowerCase() ?? input.email,
+          ownerId,
+        },
+      });
+      if (lead.status === LeadStatus.QUALIFIED)
+        await scheduleQualification(tx, lead);
+      return lead;
     });
   }
 
   async update(user: Account, id: string, input: UpdateLead): Promise<Lead> {
-    await validateDirectoryLinks(this.records.database, user, input);
+    const database = this.records.database;
+    await validateDirectoryLinks(database, user, input);
     if (input.ownerId !== undefined)
-      await validateOwner(
-        this.records.database,
-        resolveOwner(user, input.ownerId),
-      );
-    return this.records.database.lead.update({
-      where: { ...this.records.where(user, id), id },
-      data: { ...input, email: input.email?.toLowerCase() ?? input.email },
-    });
+      await validateOwner(database, resolveOwner(user, input.ownerId));
+    const where = { ...this.records.where(user, id), id };
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        return await database.$transaction(
+          async (tx) => {
+            const previous = await tx.lead.findFirst({
+              where,
+              select: { status: true },
+            });
+            if (!previous) throw new NotFoundException("Lead not found");
+            const lead = await tx.lead.update({
+              where,
+              data: {
+                ...input,
+                email: input.email?.toLowerCase() ?? input.email,
+              },
+            });
+            if (
+              previous.status !== LeadStatus.QUALIFIED &&
+              lead.status === LeadStatus.QUALIFIED
+            ) {
+              await scheduleQualification(tx, lead);
+            }
+            return lead;
+          },
+          { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+        );
+      } catch (error) {
+        if (
+          !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+          error.code !== "P2034"
+        )
+          throw error;
+      }
+    }
+    throw new ConflictException("Lead changed. Reload the lead and try again");
   }
 
   async archive(user: Account, id: string): Promise<void> {
