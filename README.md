@@ -5,3 +5,11 @@ A single-workspace CRM for small sales teams, with lead and company management, 
 The application uses NestJS, Prisma and PostgreSQL on the backend and Next.js with Tailwind CSS on the frontend.
 
 See [the assessment](docs/ASSESSMENT.md) and [implementation roadmap](docs/PROGRESS.md).
+
+## Backend setup
+
+Use Node.js 22 or newer and a PostgreSQL database. From `backend/`, run `npm ci` and copy `.env.example` to `.env`. Set `DATABASE_URL`, a random `JWT_SECRET` of at least 32 bytes, and `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` and `SEED_REP_PASSWORD` for the synthetic seed. Seed passwords must be at least 12 characters and at most 72 bytes.
+
+Run `npx prisma migrate deploy`, `npm run db:seed`, `npm run build`, and `npm start`. The API defaults to port 3001. Health is at `/health` and Swagger is at `/api/docs`.
+
+Run `npm run lint`, `npm run typecheck`, `npm run build`, and `npm test` to verify the backend.

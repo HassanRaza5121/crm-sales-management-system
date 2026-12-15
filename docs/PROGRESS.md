@@ -23,6 +23,5 @@
 
 ## Current status
 
-- Completed phase 1 locally. The foundation contains documentation and repository configuration.
-- Next step is phase 2, backend foundation and PostgreSQL schema.
-- Verification begins with the first application package in phase 2.
+- Phases 1–2 complete. The backend foundation, initial migration and synthetic seed are verified.
+- Next step is phase 3, authentication and user management.
