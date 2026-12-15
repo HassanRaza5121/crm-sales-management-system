@@ -4,6 +4,7 @@ import { DatabaseModule } from "./database";
 import { AuthModule, Public } from "./auth";
 import { UsersModule } from "./users";
 import { LeadsModule } from "./leads";
+import { DirectoryModule } from "./directory";
 
 @ApiTags("health")
 @Controller("health")
@@ -16,7 +17,13 @@ export class HealthController {
 }
 
 @Module({
-  imports: [DatabaseModule, AuthModule, UsersModule, LeadsModule],
+  imports: [
+    DatabaseModule,
+    AuthModule,
+    UsersModule,
+    LeadsModule,
+    DirectoryModule,
+  ],
   controllers: [HealthController],
 })
 export class AppModule {}

@@ -42,6 +42,7 @@ import {
 } from "class-validator";
 import { Account, CurrentUser } from "./auth";
 import { Database } from "./database";
+import { validateDirectoryLinks } from "./directory";
 import {
   Page,
   PageQuery,
@@ -99,6 +100,16 @@ export class CreateLead {
   @WhenDefined()
   @IsUUID()
   ownerId?: string;
+
+  @ApiPropertyOptional({ format: "uuid", nullable: true })
+  @IsOptional()
+  @IsUUID()
+  companyId?: string | null;
+
+  @ApiPropertyOptional({ format: "uuid", nullable: true })
+  @IsOptional()
+  @IsUUID()
+  contactId?: string | null;
 }
 
 class UpdateLead extends PartialType(CreateLead, {
@@ -235,6 +246,7 @@ export class LeadsService {
   async create(user: Account, input: CreateLead): Promise<Lead> {
     const ownerId = resolveOwner(user, input.ownerId);
     await validateOwner(this.records.database, ownerId);
+    await validateDirectoryLinks(this.records.database, user, input);
     return this.records.database.lead.create({
       data: {
         ...input,
@@ -245,6 +257,7 @@ export class LeadsService {
   }
 
   async update(user: Account, id: string, input: UpdateLead): Promise<Lead> {
+    await validateDirectoryLinks(this.records.database, user, input);
     if (input.ownerId !== undefined)
       await validateOwner(
         this.records.database,

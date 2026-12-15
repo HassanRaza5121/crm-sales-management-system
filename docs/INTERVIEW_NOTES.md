@@ -25,3 +25,9 @@ The repository documents the scope, workflow and technical decisions before impl
 - Why apply ownership in the update query? The write checks access even if someone reassigns the lead after a prior read.
 - Why use a stable secondary sort? Pagination needs a consistent ordering when records share the primary sort value.
 - Why archive leads? Related sales records remain available for audit.
+
+## Phase 5 · Companies and contacts
+
+- How does a representative gain directory access? A current relationship from one of their active leads or deals grants access.
+- Why scope related lists separately? A shared company can refer to leads owned by multiple representatives.
+- How can a contact be unlinked? An explicit null clears the company link, while an omitted field preserves it.
