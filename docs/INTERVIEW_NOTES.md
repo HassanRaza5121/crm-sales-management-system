@@ -79,3 +79,9 @@ The repository documents the scope, workflow and technical decisions before impl
 - Why debounce list search? It keeps typing responsive and limits requests while the user is entering a term.
 - Why show API errors by the form? Users can correct validation errors without leaving the current record.
 - How does list pagination work? The frontend sends the selected page, filters and ordering to the API, which returns records and a matching count.
+
+## Phase 14 · Pipeline and reporting screens
+
+- How does the UI handle an invalid deal transition? The API rejects it and the stage form shows the response without altering the history.
+- What happens when a task completes? The UI refreshes from persisted status and pending-only views omit the task.
+- What differs between the admin and representative dashboards? The API scopes the metrics and sends the per-representative table only for administrators.

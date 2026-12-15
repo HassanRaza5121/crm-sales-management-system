@@ -49,3 +49,7 @@ Browser CORS permits the configured frontend origin. Authentication and ownershi
 ## Browser session
 
 The frontend stores the short-lived token in sessionStorage and restores the account through `/auth/me`. Reloads can restore a tab's session. Signing out clears the local token and a 401 redirects to sign-in. Scripts running on the same origin can read sessionStorage. The app renders user content as text and keeps authorization in the API.
+
+## Currency display
+
+The demo displays all estimated and aggregate deal values in USD. The database stores fixed-precision amounts. The single-workspace brief has no currency conversion requirement.
