@@ -23,6 +23,15 @@ class HttpErrors implements ExceptionFilter {
           ? body
           : ((body as { message?: string | string[] }).message ??
             error.message);
+    } else if (
+      error instanceof HttpException &&
+      [502, 503, 504].includes(error.getStatus())
+    ) {
+      status = error.getStatus();
+      message =
+        status === 504
+          ? "The assistant timed out. Try again."
+          : "The assistant is temporarily unavailable. Try again.";
     } else if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === "P2002") {
         status = 409;
