@@ -23,5 +23,5 @@
 
 ## Current status
 
-- Phases 1–9 complete. Mocked assistant tests and both live Gemini actions passed on synthetic records.
-- Next step is phase 10, lead qualification automation.
+- Phases 1–10 complete. Concurrent lead qualification produces one follow-up task. Both AI actions passed live verification.
+- Next step is phase 11, backend quality and security hardening.

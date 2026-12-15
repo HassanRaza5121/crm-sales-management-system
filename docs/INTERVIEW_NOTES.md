@@ -55,3 +55,9 @@ The repository documents the scope, workflow and technical decisions before impl
 - What information goes to Gemini? A minimized lead context without the dedicated contact fields.
 - How does the rest of the app behave when Gemini fails? The assistant route returns a stable error while ordinary CRM operations remain available.
 - Why require structured output? The UI needs predictable fields for the summary and editable draft, regardless of model output.
+
+## Phase 10 · Qualification automation
+
+- How do concurrent qualifications avoid duplicates? PostgreSQL rejects duplicate automation keys, and the lead transaction retries serialization conflicts.
+- What happens if task creation fails? The transaction rolls back the lead status change.
+- Why keep the key after task archival? A later qualification of the same lead should not recreate the original task.
