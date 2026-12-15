@@ -45,3 +45,7 @@ The first qualification creates a task for the owner at the time of the transiti
 ## API boundary
 
 Browser CORS permits the configured frontend origin. Authentication and ownership checks still apply to every protected request. Login and assistant endpoints have tighter per-process rate limits. Protected responses use no-store, client errors share one shape, and database and provider internals stay out of client responses.
+
+## Browser session
+
+The frontend stores the short-lived token in sessionStorage and restores the account through `/auth/me`. Reloads can restore a tab's session. Signing out clears the local token and a 401 redirects to sign-in. Scripts running on the same origin can read sessionStorage. The app renders user content as text and keeps authorization in the API.

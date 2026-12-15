@@ -9,3 +9,7 @@ coverage/
 .DS_Store
 .idea/
 .vscode/
+
+frontend/next-env.d.ts
+frontend/playwright-report/
+frontend/test-results/

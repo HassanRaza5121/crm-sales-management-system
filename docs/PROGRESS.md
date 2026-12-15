@@ -23,5 +23,5 @@
 
 ## Current status
 
-- Phases 1–11 complete. Backend lint, types, build and 28 tests pass. Backend source line coverage is 91.85%.
-- Next step is phase 12, frontend foundation and authentication.
+- Phases 1–12 complete. Frontend builds cleanly and browser sign-in, restoration and sign-out are verified.
+- Next step is phase 13, frontend CRM management.
