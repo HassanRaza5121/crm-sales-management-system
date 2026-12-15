@@ -33,3 +33,8 @@
 
 - The `chore/deployment` branch adds the free web service and PostgreSQL Blueprint. Locally verified the same-origin health endpoint, login, and authenticated dashboard, along with migrations and administrator-only initialization on a new database.
 - Render registered the Blueprint but could not plan resource creation because the workspace requires billing information. Retry the existing Blueprint plan after billing setup, then review the proposed resources and confirm that Render serves the app.
+
+## Railway demo
+
+- The free trial deployment is live at [Relay CRM](https://relay-crm-demo.up.railway.app/login). The service is pinned to `d8ac183` on `chore/deployment` and uses a separate PostgreSQL database with synthetic seed data.
+- Verified hosted sign-in, administrator and representative dashboard scope, a single automated follow-up after requalification, and live Gemini summary and email draft generation. Railway reported a zero-dollar current bill on the trial. Runtime secrets are stored in the Railway service environment.
