@@ -67,3 +67,9 @@ The repository documents the scope, workflow and technical decisions before impl
 - What does CORS protect? It constrains browser cross-origin reads. Backend guards still decide access.
 - What happens to malformed requests? The API returns a consistent client error and omits parser or database details.
 - How did you test the provider boundary? Mocked transport tests checked that invalid responses, rate limits and timeouts had stable outcomes. Synthetic live requests exercised both real actions.
+
+## Phase 12 · Frontend foundation
+
+- How does a private page handle a direct visit? The workspace waits for the session check before rendering protected content and sends unauthenticated users to sign-in.
+- Where does the browser store the token? In sessionStorage, limited to the browser tab's session lifecycle.
+- Why check the session after reload? The backend may have rejected an expired token or deactivated the account.

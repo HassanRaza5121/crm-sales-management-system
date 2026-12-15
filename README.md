@@ -17,3 +17,9 @@ Run `npm run lint`, `npm run typecheck`, `npm run build`, and `npm test` to veri
 API integration tests require a separate migrated PostgreSQL database. Put its URL in `backend/.env.test` with a test-only `JWT_SECRET`, run `DATABASE_URL=<test-database-url> npx prisma migrate deploy` from `backend/`, and run `npm test`. Integration tests generate and clean up their own records.
 
 Set `GEMINI_API_KEY` in `backend/.env` to enable the assistant. Only the backend needs this variable. On a network that supplies an HTTPS proxy, start Node with environment proxy support, for example `NODE_USE_ENV_PROXY=1 npm start` on Node.js 24.
+
+## Frontend setup
+
+In a second terminal, open `frontend/` and run `npm ci` and `npm run dev`. Open `http://localhost:3000` and sign in with the seeded administrator email and password. The frontend uses `http://localhost:3001` by default. If you move the API, set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` and set the backend's `FRONTEND_ORIGIN` to the exact browser origin.
+
+Run `npm run lint`, `npm run typecheck`, and `npm run build` from `frontend/` to verify the frontend.
