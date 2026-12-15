@@ -10,6 +10,8 @@ import {
   X,
   UsersRound,
   Building2,
+  BriefcaseBusiness,
+  ListChecks,
   ContactRound,
   ShieldCheck,
 } from "lucide-react";
@@ -21,6 +23,8 @@ const navigation = [
   { text: "Leads", href: "/leads", icon: UsersRound },
   { text: "Companies", href: "/companies", icon: Building2 },
   { text: "Contacts", href: "/contacts", icon: ContactRound },
+  { text: "Deals", href: "/deals", icon: BriefcaseBusiness },
+  { text: "Tasks", href: "/tasks", icon: ListChecks },
   { text: "Users", href: "/users", icon: ShieldCheck, admin: true },
 ];
 
