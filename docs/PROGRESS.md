@@ -23,5 +23,5 @@
 
 ## Current status
 
-- Phases 1–6 complete. Deal progression, transactional stage history and ownership are verified.
-- Next step is phase 7, tasks and activities.
+- Phases 1–7 complete. Tasks, due views and activity notes are verified.
+- Next step is phase 8, dashboard and analytics.

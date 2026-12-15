@@ -168,6 +168,7 @@ export async function validateOwner(
 const detail = {
   company: true,
   contact: true,
+  tasks: { where: { archivedAt: null }, orderBy: { dueDate: "asc" }, take: 20 },
   activities: { orderBy: { createdAt: "desc" }, take: 20 },
   deals: {
     where: { archivedAt: null },
@@ -220,6 +221,13 @@ class LeadRepository {
       where: this.where(user, id),
       include: {
         ...detail,
+        tasks: {
+          ...detail.tasks,
+          where: {
+            archivedAt: null,
+            assigneeId: user.role === Role.REP ? user.id : undefined,
+          },
+        },
         deals: {
           ...detail.deals,
           where: { ...detail.deals.where, ...ownedBy(user) },
