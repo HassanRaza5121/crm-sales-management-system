@@ -23,5 +23,5 @@
 
 ## Current status
 
-- Phases 1–8 complete. Dashboard values and date filters are verified against persisted records.
-- Next step is phase 9, AI assistant integration.
+- Phases 1–9 complete. Mocked assistant tests and both live Gemini actions passed on synthetic records.
+- Next step is phase 10, lead qualification automation.

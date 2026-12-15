@@ -49,3 +49,9 @@ The repository documents the scope, workflow and technical decisions before impl
 - Why use group-by and aggregate queries? PostgreSQL can compute counts and sums without transferring individual records.
 - Why use an exclusive upper timestamp? Every instant on the inclusive final calendar day is included.
 - Does an administrator's total equal the sum of the representatives? It can also include administrator-owned records.
+
+## Phase 9 · Assistant
+
+- What information goes to Gemini? A minimized lead context without the dedicated contact fields.
+- How does the rest of the app behave when Gemini fails? The assistant route returns a stable error while ordinary CRM operations remain available.
+- Why require structured output? The UI needs predictable fields for the summary and editable draft, regardless of model output.
