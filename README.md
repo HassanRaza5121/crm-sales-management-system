@@ -114,3 +114,7 @@ Set `CRM_E2E_CHROMIUM` to use an installed Chromium binary or `CRM_E2E_URL` to t
 ## Scope
 
 Each installation serves one sales team and displays values in USD. The won-revenue range uses UTC calendar dates. The local demo uses short-lived bearer tokens stored in the browser tab and in-process rate limits. Gemini inference depends on network access, provider availability and the project's quota.
+
+## Development workflow
+
+See the [contribution guide](CONTRIBUTING.md) for the directory map, branch workflow and review checks. The [changelog](CHANGELOG.md) tracks releases.

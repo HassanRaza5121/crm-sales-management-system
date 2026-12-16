@@ -3,7 +3,7 @@
 import { BarChart3 } from "lucide-react";
 import { calendarDate, money } from "@/lib/crm";
 import { useApi } from "@/lib/use-api";
-import { DataTable, StatusPanel } from "./ui";
+import { DataTable, StatusPanel } from "@/components/ui";
 
 type Trend = {
   week: string;

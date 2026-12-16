@@ -1,4 +1,4 @@
-import { dateRange } from "../src/dashboard";
+import { dateRange } from "../src/modules/reporting/dashboard";
 import { ApiFixture } from "./api-fixture";
 
 describe("dashboard", () => {

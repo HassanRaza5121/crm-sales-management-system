@@ -1,5 +1,5 @@
 import { GatewayTimeoutException } from "@nestjs/common";
-import { GeminiProvider } from "../src/ai";
+import { GeminiProvider } from "../src/modules/ai/ai";
 import { ApiFixture } from "./api-fixture";
 
 describe("lead assistant API", () => {

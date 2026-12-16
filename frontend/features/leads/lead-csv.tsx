@@ -4,8 +4,8 @@ import { Download, Upload } from "lucide-react";
 import { useState } from "react";
 import { api, apiText } from "@/lib/api";
 import { message } from "@/lib/crm";
-import { useAuth } from "./auth";
-import { Modal, useToast } from "./ui";
+import { useAuth } from "@/components/auth";
+import { Modal, useToast } from "@/components/ui";
 
 interface ImportResult {
   valid: number;

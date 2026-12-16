@@ -1,7 +1,7 @@
 "use client";
 
 import { LeadAssistant } from "./assistant";
-import { SalesDetail } from "./workflow";
+import { SalesDetail } from "@/features/sales/workflow";
 
 export function LeadDetail({ id }: { id: string }) {
   return (

@@ -1,4 +1,4 @@
-import { LeadDetail } from "@/components/lead-detail";
+import { LeadDetail } from "@/features/leads/lead-detail";
 
 export default async function Page({
   params,

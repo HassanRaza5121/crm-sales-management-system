@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { scoreLead } from "../src/lead-score";
+import { scoreLead } from "../src/modules/leads/lead-score";
 import { ApiFixture } from "./api-fixture";
 
 describe("workspace improvements", () => {

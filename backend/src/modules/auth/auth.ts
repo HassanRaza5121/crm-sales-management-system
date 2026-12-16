@@ -22,8 +22,8 @@ import { Prisma, Role } from "@prisma/client";
 import { compare, hash } from "bcrypt";
 import { IsEmail, IsString, MaxLength, MinLength } from "class-validator";
 import { Request } from "express";
-import { readConfig } from "./config";
-import { Database } from "./database";
+import { readConfig } from "../../config";
+import { Database } from "../../database";
 
 export const publicUser = {
   id: true,

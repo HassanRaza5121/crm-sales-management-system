@@ -1,0 +1,90 @@
+name: Verify CRM
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: CRM checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres@127.0.0.1:5432/crm_test
+      CRM_API_ORIGIN: http://127.0.0.1:3001
+      SEED_ADMIN_EMAIL: admin@example.test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - name: Prepare isolated databases and temporary credentials
+        run: |
+          createdb -h 127.0.0.1 -U postgres crm_test
+          createdb -h 127.0.0.1 -U postgres crm_browser
+          for key in JWT_SECRET SEED_ADMIN_PASSWORD SEED_REP_PASSWORD; do
+            value=$(openssl rand -hex 24)
+            echo "::add-mask::$value"
+            echo "$key=$value" >> "$GITHUB_ENV"
+          done
+      - name: Build, lint and audit both applications
+        run: |
+          for app in backend frontend; do
+            npm --prefix "$app" ci
+            npm --prefix "$app" run lint
+            npm --prefix "$app" run typecheck
+            npm --prefix "$app" run build
+            npm --prefix "$app" audit --omit=dev --audit-level=high
+          done
+      - name: Test the API
+        working-directory: backend
+        run: |
+          npx prisma migrate deploy
+          npm test
+      - name: Exercise the production builds in Chromium
+        env:
+          DATABASE_URL: postgresql://postgres@127.0.0.1:5432/crm_browser
+        run: |
+          (cd backend && npx prisma migrate deploy && npm run db:seed)
+          cd frontend
+          npx playwright install --with-deps chromium
+          node ../backend/dist/main.js &
+          npm start &
+          curl --retry 15 --retry-delay 2 --retry-all-errors -fsS http://localhost:3000/crm-api/health
+          CRM_E2E_EMAIL="$SEED_ADMIN_EMAIL" CRM_E2E_PASSWORD="$SEED_ADMIN_PASSWORD" npm test
+  promote:
+    name: Publish verified main to Railway
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fast-forward the deployment branch if main is still current
+        run: |
+          git fetch origin main
+          if [ "$(git rev-parse origin/main)" = "$GITHUB_SHA" ]; then
+            git push origin HEAD:refs/heads/release/verified
+          fi

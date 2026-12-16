@@ -18,8 +18,9 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
-import { Account, CurrentUser } from "./auth";
-import { LeadsModule, LeadsService } from "./leads";
+import { Account, CurrentUser } from "../auth/auth";
+import { LeadsModule } from "../leads/leads.module";
+import { LeadsService } from "../leads/leads.service";
 
 type DraftKind = "summary" | "email";
 type LeadContext = {

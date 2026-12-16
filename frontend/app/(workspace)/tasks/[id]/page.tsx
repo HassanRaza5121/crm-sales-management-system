@@ -1,4 +1,4 @@
-import { SalesDetail } from "@/components/workflow";
+import { SalesDetail } from "@/features/sales/workflow";
 
 export default async function Page({
   params,

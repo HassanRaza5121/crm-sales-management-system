@@ -6,8 +6,8 @@ import { Bell } from "lucide-react";
 import { api } from "@/lib/api";
 import { localDateTime, message, type Page } from "@/lib/crm";
 import { useApi } from "@/lib/use-api";
-import { useAuth } from "./auth";
-import { Pagination, StatusPanel } from "./ui";
+import { useAuth } from "@/components/auth";
+import { Pagination, StatusPanel } from "@/components/ui";
 
 type Notice = {
   id: string;

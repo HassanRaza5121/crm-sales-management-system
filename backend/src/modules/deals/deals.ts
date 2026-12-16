@@ -36,11 +36,11 @@ import {
   Min,
   MinLength,
 } from "class-validator";
-import { Account, CurrentUser } from "./auth";
-import { notify } from "./notifications";
-import { Database } from "./database";
-import { validateDirectoryLinks } from "./directory";
-import { ownedBy, resolveOwner, validateOwner } from "./leads";
+import { Account, CurrentUser } from "../auth/auth";
+import { notify } from "../notifications/notifications";
+import { Database } from "../../database";
+import { validateDirectoryLinks } from "../directory/directory";
+import { ownedBy, resolveOwner, validateOwner } from "../leads/ownership";
 import {
   Page,
   PageQuery,
@@ -48,7 +48,7 @@ import {
   pageValues,
   Trim,
   WhenDefined,
-} from "./validation";
+} from "../../validation";
 
 class DealInput {
   @ApiProperty()

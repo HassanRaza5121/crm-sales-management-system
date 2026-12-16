@@ -31,9 +31,9 @@ import {
   MaxLength,
   MinLength,
 } from "class-validator";
-import { Account, CurrentUser, Roles } from "./auth";
-import { Database } from "./database";
-import { Page, PageQuery, pageResult, pageValues, Trim } from "./validation";
+import { Account, CurrentUser, Roles } from "../auth/auth";
+import { Database } from "../../database";
+import { Page, PageQuery, pageResult, pageValues, Trim } from "../../validation";
 
 class CompanyInput {
   @ApiProperty()

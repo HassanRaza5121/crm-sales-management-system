@@ -1,4 +1,4 @@
-import { RecordDetail } from "@/components/record-detail";
+import { RecordDetail } from "@/features/records/record-detail";
 
 export default async function Page({
   params,

@@ -16,9 +16,9 @@ import {
 } from "@/lib/crm";
 import { resourceConfig } from "@/lib/resources";
 import { useApi, useDebounced } from "@/lib/use-api";
-import { useAuth } from "./auth";
+import { useAuth } from "@/components/auth";
 import { RecordForm, RecordLookup } from "./record-form";
-import { LeadCsvActions } from "./lead-csv";
+import { LeadCsvActions } from "@/features/leads/lead-csv";
 import {
   Badge,
   DataTable,
@@ -26,7 +26,7 @@ import {
   Pagination,
   StatusPanel,
   useToast,
-} from "./ui";
+} from "@/components/ui";
 
 export interface ListFilter {
   key: string;

@@ -1,7 +1,7 @@
 import { ForbiddenException } from "@nestjs/common";
 import { Lead } from "@prisma/client";
-import { Account } from "../src/auth";
-import { resolveOwner } from "../src/leads";
+import { Account } from "../src/modules/auth/auth";
+import { resolveOwner } from "../src/modules/leads/ownership";
 import { ApiFixture } from "./api-fixture";
 
 describe("lead assignment rules", () => {

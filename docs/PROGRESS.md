@@ -53,3 +53,8 @@
 - Kept unsaved lead drafts visible when activity updates refresh the record. CSV export waits for the active search filter.
 - Added keyboard-accessible mobile navigation and a dedicated `/deals/board` route.
 - Both applications passed lint, type checking, and production builds. All 33 backend tests and six Chromium tests passed against PostgreSQL.
+
+## Repository workflow and organization
+
+- Branch `chore/repository-workflow` targets release `v1.1.0`. The lead module separates DTOs, controller, service, repository, ownership and qualification. Feature UI lives under `frontend/features`.
+- The pull request workflow runs CRM checks with disposable databases. See CONTRIBUTING.md for required repository settings.

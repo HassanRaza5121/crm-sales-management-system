@@ -12,8 +12,8 @@ import {
 } from "@/lib/crm";
 import { resourceConfig, type Field } from "@/lib/resources";
 import { useApi, useDebounced } from "@/lib/use-api";
-import { useAuth } from "./auth";
-import { FormField, Modal } from "./ui";
+import { useAuth } from "@/components/auth";
+import { FormField, Modal } from "@/components/ui";
 
 export function RecordLookup({
   field,
