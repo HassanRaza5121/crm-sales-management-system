@@ -14,7 +14,7 @@ Build an "AI-Powered CRM & Sales Management App" for ONE small sales team (junio
 A. Leads: create, view, update, archive. Fields: name, email, phone, company, source, status, priority, assigned rep, notes. Search by name/email; filters for status, source, owner; SERVER-SIDE pagination. Detail shows related activities and deals.
    Status: New, Contacted, Qualified, Converted, Lost. Priority: Low, Medium, High. Source: Website, Referral, Social Media, Other.
 B. Companies (name, website, industry optional) and contacts (name, email, phone) linked to a company. Leads and deals can reference a company/contact. Detail pages show related records.
-C. Deals: create, view, update, archive; linked to a lead and company/contact. Fields: title, estimated value, expected close date, stage, assigned rep. Stage history kept. Table view (Kanban skipped).
+C. Deals: create, view, update, archive; linked to a lead and company/contact. Fields: title, estimated value, expected close date, stage, assigned rep. Stage history kept. Table view (Kanban added after the core release).
    Stages: New Opportunity -> In Discussion -> Proposal -> Negotiation -> Won / Lost.
 D. Tasks linked to a lead, contact or deal (title, optional description, due date, assigned user, status Pending/Completed/Cancelled; upcoming and overdue views). Activity notes against a lead or deal.
 E. Dashboard: total leads + breakdown by status; open deal count + total open pipeline value; won deal value for a selected date range; pending/overdue tasks; per-rep summary; at least one date filter. All metrics calculated from the database, never hardcoded.
@@ -31,7 +31,7 @@ When a lead becomes Qualified, automatically create a follow-up task. Must NOT c
 ## Engineering Expectations
 
 REST APIs with clear controller / service / data-access separation; server-side payload validation and ONE consistent error response shape; server-side filtering, sorting and pagination on major lists; database transactions where related records change together; secrets in env vars plus .env.example (names only); migrations plus seed/demo data (synthetic only); no stack traces or secrets exposed to clients; invalid IDs and missing records handled safely; ERD/schema diagram; indexes on frequently searched/filtered fields.
-ENTITIES: users, leads, companies, contacts, deals, deal stage history, tasks, activities, notifications (optional, unused). Primary keys, foreign keys, sensible constraints, timestamps.
+ENTITIES: users, leads, companies, contacts, deals, deal stage history, tasks, activities, notifications (implemented after the core release). Primary keys, foreign keys, sensible constraints, timestamps.
 
 ## Testing
 
