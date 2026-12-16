@@ -26,9 +26,11 @@ function downloadCsv(name: string, csv: string) {
 
 export function LeadCsvActions({
   query,
+  searchPending,
   onImport,
 }: {
   query: string;
+  searchPending: boolean;
   onImport: () => void;
 }) {
   const token = useAuth().session?.token;
@@ -116,7 +118,7 @@ export function LeadCsvActions({
       <button
         type="button"
         className="button"
-        disabled={busy}
+        disabled={busy || searchPending}
         onClick={() => void exportCsv()}
       >
         <Download size={16} aria-hidden /> Export CSV

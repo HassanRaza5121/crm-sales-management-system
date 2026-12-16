@@ -48,7 +48,7 @@ Browser CORS permits the configured frontend origin. Authentication and ownershi
 
 ## Browser session
 
-The frontend stores the short-lived token in sessionStorage and restores the account through `/auth/me`. Reloads can restore a tab's session. Signing out clears the local token and a 401 redirects to sign-in. Scripts running on the same origin can read sessionStorage. The app renders user content as text and keeps authorization in the API.
+The frontend stores the short-lived token in sessionStorage and restores the account through `/auth/me`. Reloads can restore a tab's session. A temporary session check failure keeps the token and offers a retry. Signing out clears the local token. A 401 for the current token clears that token and redirects protected pages to sign-in, where a validated same-origin workspace URL can be restored. Scripts running on the same origin can read sessionStorage. The app renders user content as text and keeps authorization in the API.
 
 ## Currency display
 
@@ -61,7 +61,7 @@ The release pins patched `deepmerge-ts` and `effect` versions only under `@prism
 ## Workspace improvements
 
 - CSV interchange targets leads. Imports assign rows to the signed-in account and reject duplicate emails in the file or among that account's active leads. Validation previews are read-only, and importing revalidates the file inside a serializable transaction. Exports apply the current lead filters, include all matching rows up to 5,000, and prefix spreadsheet formula-like cells with an apostrophe.
-- The board calls the existing stage endpoint, so its drag and stage selection controls use the same authorization and transition rules as deal detail.
+- The board lives at `/deals/board` and calls the existing stage endpoint, so its drag and stage selection controls use the same authorization and transition rules as deal detail.
 - Qualification and proposal follow-up tasks are keyed per lead or deal and are written in the same transaction as the triggering change. Proposal follow-ups are due after 72 hours. In-app notifications are scoped to the recipient. Lead assignments to another user and each transition into Won generate a notification.
 - The 100-point lead score consists of status (up to 50), priority (up to 25), email (10), phone (10), and linked company (5). Lost leads score zero. The score is a prioritization aid computed from current fields.
 - Weekly reporting uses Monday UTC boundaries, counts current non-archived leads created in the selected range, and reports non-archived Won deals by current `wonAt`. The trend endpoint accepts up to 366 calendar days.

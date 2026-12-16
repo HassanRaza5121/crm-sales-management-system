@@ -38,15 +38,23 @@ test("imports scored leads and moves a deal with the accessible board controls",
   await expect(page.getByText("35 / 100")).toBeVisible();
 
   await page.getByRole("link", { name: "Leads", exact: true }).first().click();
+  const exportButton = page.getByRole("button", { name: "Export CSV" });
+  await page.getByRole("searchbox", { name: "Search leads" }).fill(fixture);
+  const request = page.waitForRequest((request) =>
+    new URL(request.url()).pathname.endsWith("/lead-csv"),
+  );
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Export CSV" }).click();
+  await exportButton.click();
+  expect(new URL((await request).url()).searchParams.get("search")).toBe(
+    fixture,
+  );
   expect((await download).suggestedFilename()).toBe("relay-leads.csv");
 
   await page
     .getByRole("navigation", { name: "Workspace" })
     .getByRole("link", { name: "Deals", exact: true })
     .click();
-  await page.getByRole("button", { name: "Board", exact: true }).click();
+  await page.getByRole("link", { name: "Board", exact: true }).click();
   const board = page.getByRole("region", { name: "Deal pipeline board" });
   const proposal = board
     .locator("section")

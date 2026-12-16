@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -16,6 +22,7 @@ import {
   ShieldCheck,
   Settings,
 } from "lucide-react";
+import type { Account } from "@/lib/api";
 import { useAuth } from "./auth";
 import { Brand } from "./brand";
 import { NotificationBell } from "./inbox";
@@ -30,21 +37,15 @@ const navigation = [
   { text: "Users", href: "/users", icon: ShieldCheck, admin: true },
 ];
 
-export function Shell({ children }: { children: ReactNode }) {
-  const { session, loading, logout } = useAuth();
-  const [menu, setMenu] = useState(false);
-  const path = usePathname();
-  const router = useRouter();
-  useEffect(() => {
-    if (!loading && !session) router.replace("/login");
-  }, [loading, router, session]);
-  if (!session)
-    return (
-      <div className="center-screen" role="status">
-        {loading ? "Checking your session…" : "Redirecting to sign in…"}
-      </div>
-    );
-  const { user } = session;
+function WorkspaceNavigation({
+  user,
+  path,
+  onNavigate,
+}: {
+  user: Account;
+  path: string;
+  onNavigate?: () => void;
+}) {
   const initials = user.name
     .trim()
     .split(/\s+/)
@@ -53,68 +54,157 @@ export function Shell({ children }: { children: ReactNode }) {
     .join("")
     .toUpperCase();
   return (
+    <>
+      <Link
+        href="/dashboard"
+        className="sidebar-brand"
+        onClick={onNavigate}
+        aria-label="Relay dashboard"
+      >
+        <Brand />
+      </Link>
+      <nav aria-label="Workspace">
+        {navigation
+          .filter((entry) => !entry.admin || user.role === "ADMIN")
+          .map(({ text, href, icon: Icon }) => {
+            const active = path === href || path.startsWith(`${href}/`);
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                className={active ? "nav-current" : ""}
+              >
+                <Icon size={18} aria-hidden />
+                {text}
+              </Link>
+            );
+          })}
+      </nav>
+      <div className="sidebar-footer">
+        <span className="avatar" aria-hidden>
+          {initials}
+        </span>
+        <div>
+          <strong>{user.name}</strong>
+          <small>
+            {user.role === "ADMIN" ? "Administrator" : "Sales representative"}
+          </small>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function wrapDrawerFocus(event: KeyboardEvent<HTMLDialogElement>) {
+  if (event.key !== "Tab") return;
+  const controls = event.currentTarget.querySelectorAll<HTMLElement>(
+    "button:not(:disabled), a[href]",
+  );
+  const first = controls[0];
+  const last = controls[controls.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+export function Shell({ children }: { children: ReactNode }) {
+  const { session, loading, restoreError, retryRestore, logout } = useAuth();
+  const drawer = useRef<HTMLDialogElement>(null);
+  const [menu, setMenu] = useState(false);
+  const path = usePathname();
+  const router = useRouter();
+  useEffect(() => {
+    if (loading || session || restoreError) return;
+    const { pathname, search, hash } = window.location;
+    const next = new URLSearchParams({ next: pathname + search + hash });
+    router.replace(`/login?${next}`);
+  }, [loading, restoreError, router, session]);
+
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 760px)");
+    function closeOnDesktop(event: MediaQueryListEvent) {
+      if (!event.matches) drawer.current?.close();
+    }
+    mobile.addEventListener("change", closeOnDesktop);
+    return () => mobile.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  if (!session)
+    return (
+      <div className="center-screen">
+        {restoreError ? (
+          <div className="session-retry">
+            <p role="alert">
+              We couldn’t check your session. Try again to reconnect.
+            </p>
+            <button type="button" className="button" onClick={retryRestore}>
+              Retry session check
+            </button>
+          </div>
+        ) : (
+          <p role="status">
+            {loading ? "Checking your session…" : "Redirecting to sign in…"}
+          </p>
+        )}
+      </div>
+    );
+
+  return (
     <div className="workspace">
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
-      <aside className={`sidebar ${menu ? "sidebar-open" : ""}`}>
-        <Link
-          href="/dashboard"
-          className="sidebar-brand"
-          onClick={() => setMenu(false)}
-          aria-label="Relay dashboard"
-        >
-          <Brand />
-        </Link>
-        <nav aria-label="Workspace">
-          {navigation
-            .filter((entry) => !entry.admin || user.role === "ADMIN")
-            .map(({ text, href, icon: Icon }) => {
-              const active = path === href || path.startsWith(`${href}/`);
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  onClick={() => setMenu(false)}
-                  aria-current={active ? "page" : undefined}
-                  className={active ? "nav-current" : ""}
-                >
-                  <Icon size={18} aria-hidden />
-                  {text}
-                </Link>
-              );
-            })}
-        </nav>
-        <div className="sidebar-footer">
-          <span className="avatar" aria-hidden>
-            {initials}
-          </span>
-          <div>
-            <strong>{user.name}</strong>
-            <small>
-              {user.role === "ADMIN" ? "Administrator" : "Sales representative"}
-            </small>
-          </div>
-        </div>
+      <aside className="sidebar">
+        <WorkspaceNavigation user={session.user} path={path} />
       </aside>
-      {menu && (
-        <button
-          className="mobile-overlay"
-          type="button"
-          aria-label="Close navigation"
-          onClick={() => setMenu(false)}
-        />
-      )}
+      <dialog
+        ref={drawer}
+        id="workspace-navigation"
+        className="navigation-drawer"
+        aria-label="Workspace navigation"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+        onClose={() => setMenu(false)}
+        onKeyDown={wrapDrawerFocus}
+      >
+        <div className="sidebar drawer-panel">
+          <button
+            type="button"
+            className="icon-button drawer-close"
+            aria-label="Close navigation"
+            onClick={() => drawer.current?.close()}
+          >
+            <X size={21} aria-hidden />
+          </button>
+          <WorkspaceNavigation
+            user={session.user}
+            path={path}
+            onNavigate={() => drawer.current?.close()}
+          />
+        </div>
+      </dialog>
       <div className="workspace-body">
         <header className="topbar">
           <button
             type="button"
             className="icon-button mobile-menu"
             aria-expanded={menu}
-            aria-label={menu ? "Close navigation" : "Open navigation"}
-            onClick={() => setMenu(!menu)}
+            aria-controls="workspace-navigation"
+            aria-haspopup="dialog"
+            aria-label="Open navigation"
+            onClick={() => {
+              drawer.current?.showModal();
+              setMenu(true);
+            }}
           >
-            {menu ? <X size={21} /> : <Menu size={21} />}
+            <Menu size={21} aria-hidden />
           </button>
           <span className="topbar-path">
             {navigation.find(
@@ -144,7 +234,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </header>
-        <main id="main-content" className="main-content">
+        <main id="main-content" className="main-content" tabIndex={-1}>
           {children}
         </main>
       </div>

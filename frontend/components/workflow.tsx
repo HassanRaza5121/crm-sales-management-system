@@ -20,8 +20,7 @@ import { RecordForm } from "./record-form";
 import { RecordList } from "./record-page";
 import { Badge, useToast } from "./ui";
 
-export function DealList() {
-  const [board, setBoard] = useState(false);
+export function DealList({ board = false }: { board?: boolean }) {
   return (
     <>
       <div
@@ -29,22 +28,20 @@ export function DealList() {
         role="group"
         aria-label="Deal view"
       >
-        <button
-          type="button"
+        <Link
           className={board ? "button" : "button button-primary"}
-          aria-pressed={!board}
-          onClick={() => setBoard(false)}
+          aria-current={!board ? "page" : undefined}
+          href="/deals"
         >
           List
-        </button>
-        <button
-          type="button"
+        </Link>
+        <Link
           className={board ? "button button-primary" : "button"}
-          aria-pressed={board}
-          onClick={() => setBoard(true)}
+          aria-current={board ? "page" : undefined}
+          href="/deals/board"
         >
           Board
-        </button>
+        </Link>
       </div>
       {board ? (
         <>

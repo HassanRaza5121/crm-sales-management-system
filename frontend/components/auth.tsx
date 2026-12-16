@@ -8,7 +8,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useRouter } from "next/navigation";
 import { api, type Account } from "@/lib/api";
 
 const storageKey = "relay-session";
@@ -16,25 +15,48 @@ type AuthState = { token: string; user: Account } | null;
 interface AuthContextValue {
   session: AuthState;
   loading: boolean;
+  restoreError: boolean;
+  retryRestore: () => void;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
 }
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const router = useRouter();
   const [session, setSession] = useState<AuthState>(null);
   const [loading, setLoading] = useState(true);
+  const [restoreError, setRestoreError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const retryRestore = useCallback(() => {
+    setRestoreError(false);
+    setLoading(true);
+    setAttempt((previous) => previous + 1);
+  }, []);
   const logout = useCallback(() => {
     window.sessionStorage.removeItem(storageKey);
-    setSession(null);
-    router.replace("/login");
-  }, [router]);
+    window.location.replace("/login");
+  }, []);
+
+  useEffect(() => {
+    function expire(event: Event) {
+      const token = (event as CustomEvent<string>).detail;
+      if (token !== window.sessionStorage.getItem(storageKey)) return;
+      window.sessionStorage.removeItem(storageKey);
+      setSession(null);
+      setRestoreError(false);
+      setLoading(false);
+    }
+    window.addEventListener("crm:expired", expire);
+    return () => window.removeEventListener("crm:expired", expire);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
     const token = window.sessionStorage.getItem(storageKey);
-    window.addEventListener("crm:expired", logout);
+    const isCurrent = () =>
+      !controller.signal.aborted &&
+      token === window.sessionStorage.getItem(storageKey);
+
     async function restore() {
       try {
         if (token) {
@@ -42,20 +64,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             token,
             signal: controller.signal,
           });
-          if (!controller.signal.aborted) setSession({ token, user });
+          if (isCurrent()) setSession({ token, user });
         }
       } catch {
-        if (!controller.signal.aborted) logout();
+        if (isCurrent()) setRestoreError(true);
       } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        if (isCurrent()) setLoading(false);
       }
     }
     void restore();
-    return () => {
-      controller.abort();
-      window.removeEventListener("crm:expired", logout);
-    };
-  }, [logout]);
+    return () => controller.abort();
+  }, [attempt]);
 
   async function login(email: string, password: string) {
     const result = await api<{ accessToken: string; user: Account }>(
@@ -67,11 +86,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
     window.sessionStorage.setItem(storageKey, result.accessToken);
     setSession({ token: result.accessToken, user: result.user });
-    router.replace("/dashboard");
+    setRestoreError(false);
   }
 
   return (
-    <AuthContext.Provider value={{ session, loading, login, logout }}>
+    <AuthContext.Provider
+      value={{ session, loading, restoreError, retryRestore, login, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );
@@ -81,4 +102,22 @@ export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
   if (!context) throw new Error("AuthProvider is required");
   return context;
+}
+
+export function signInDestination(href: string) {
+  const url = new URL(href);
+  const next = url.searchParams.get("next");
+  if (!next?.startsWith("/")) return "/dashboard";
+  try {
+    const destination = new URL(next, url.origin);
+    if (
+      destination.origin === url.origin &&
+      !destination.pathname.startsWith("//") &&
+      destination.pathname !== "/login"
+    )
+      return destination.pathname + destination.search + destination.hash;
+  } catch {
+    return "/dashboard";
+  }
+  return "/dashboard";
 }

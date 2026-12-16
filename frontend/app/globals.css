@@ -236,9 +236,42 @@ h2 {
   color: var(--muted);
   margin-top: 7px;
 }
-.mobile-menu,
-.mobile-overlay {
+.mobile-menu {
   display: none;
+}
+.navigation-drawer {
+  inset: 0 auto 0 0;
+  width: min(290px, 100%);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--sidebar);
+}
+.navigation-drawer::backdrop {
+  background: #14243565;
+}
+html:has(.navigation-drawer[open]) {
+  overflow: hidden;
+}
+.drawer-panel {
+  position: relative;
+  min-height: 100%;
+  height: auto;
+}
+.drawer-close {
+  position: absolute;
+  top: 16px;
+  right: 10px;
+}
+.session-retry {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 20px;
+  text-align: center;
 }
 .skip-link {
   position: fixed;
@@ -336,22 +369,8 @@ textarea {
   .workspace {
     grid-template-columns: minmax(0, 1fr);
   }
-  .sidebar {
+  .workspace > .sidebar {
     display: none;
-    position: fixed;
-    inset: 0 auto 0 0;
-    width: 226px;
-    z-index: 5;
-  }
-  .sidebar-open {
-    display: flex;
-  }
-  .mobile-overlay {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: #14243565;
-    z-index: 4;
   }
   .mobile-menu {
     display: inline-flex;
