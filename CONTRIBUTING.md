@@ -18,3 +18,7 @@ git switch -c fix/lead-search
 ## Repository settings
 
 The repository owner can select main under Settings → General → Default branch. Under Settings → Branches, protect main, require pull requests and the CRM checks status, require an up-to-date branch, and disable force pushes and deletions. For a solo project allow zero external approvals. Require a second reviewer when a teammate is available.
+
+## Deployment
+
+After a push to main passes CRM checks, Actions fast-forwards `release/verified` to the same commit. Railway follows this branch. Keep it reserved for CI. A newer main commit supersedes an older run. For a rollback, revert the change through a pull request and verify database compatibility.

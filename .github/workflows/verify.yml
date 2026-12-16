@@ -71,3 +71,20 @@ jobs:
           npm start &
           curl --retry 15 --retry-delay 2 --retry-all-errors -fsS http://localhost:3000/crm-api/health
           CRM_E2E_EMAIL="$SEED_ADMIN_EMAIL" CRM_E2E_PASSWORD="$SEED_ADMIN_PASSWORD" npm test
+  promote:
+    name: Publish verified main to Railway
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fast-forward the deployment branch if main is still current
+        run: |
+          git fetch origin main
+          if [ "$(git rev-parse origin/main)" = "$GITHUB_SHA" ]; then
+            git push origin HEAD:refs/heads/release/verified
+          fi
