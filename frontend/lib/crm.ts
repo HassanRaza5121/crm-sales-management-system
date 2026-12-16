@@ -45,6 +45,7 @@ export interface RecordItem {
   dueDate?: string;
   expectedCloseDate?: string;
   createdAt?: string;
+  archivedAt?: string | null;
   notes?: string | null;
   description?: string | null;
   ownerId?: string;

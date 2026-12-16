@@ -62,3 +62,7 @@
 ## Sales dataset
 
 - `feat/realistic-sales-data` targets `v1.1.1`. A fresh demo seed produces 100 active leads with fictional sales activity across both representatives and all deal stages. Running the seed twice on a fresh migrated database preserved the counts.
+
+## Sales record fixes
+
+- Branch `fix/crm-record-links-and-activity` targets `v1.1.3`. Lead and deal writes validate the resulting company and contact when a link changes. Archived links retain their names. Activity history uses the paginated API.

@@ -36,8 +36,8 @@ export class LeadsService {
     const ownerId = resolveOwner(user, input.ownerId);
     const database = this.records.database;
     await validateOwner(database, ownerId);
-    await validateDirectoryLinks(database, user, input);
     return database.$transaction(async (tx) => {
+      await validateDirectoryLinks(tx, user, input);
       const lead = await tx.lead.create({
         data: {
           ...input,
@@ -60,7 +60,6 @@ export class LeadsService {
 
   async update(user: Account, id: string, input: UpdateLead): Promise<Lead> {
     const database = this.records.database;
-    await validateDirectoryLinks(database, user, input);
     if (input.ownerId !== undefined)
       await validateOwner(database, resolveOwner(user, input.ownerId));
     const where = { ...this.records.where(user, id), id };
@@ -70,9 +69,15 @@ export class LeadsService {
           async (tx) => {
             const previous = await tx.lead.findFirst({
               where,
-              select: { status: true, ownerId: true },
+              select: {
+                status: true,
+                ownerId: true,
+                companyId: true,
+                contactId: true,
+              },
             });
             if (!previous) throw new NotFoundException("Lead not found");
+            await validateDirectoryLinks(tx, user, input, previous);
             const lead = await tx.lead.update({
               where,
               data: {
