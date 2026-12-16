@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { SalesTrends } from "@/components/sales-trends";
+import { SalesTrends } from "@/features/reporting/sales-trends";
 import { useAuth } from "@/components/auth";
 import { DataTable, StatusPanel } from "@/components/ui";
 import { calendarDate, label, leadStatuses, money } from "@/lib/crm";

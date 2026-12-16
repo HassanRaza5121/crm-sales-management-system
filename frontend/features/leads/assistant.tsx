@@ -3,8 +3,8 @@
 import { Clipboard, Sparkles } from "lucide-react";
 import { useId, useState } from "react";
 import { api } from "@/lib/api";
-import { useAuth } from "./auth";
-import { FormField, useToast } from "./ui";
+import { useAuth } from "@/components/auth";
+import { FormField, useToast } from "@/components/ui";
 
 interface Draft {
   subject: string;

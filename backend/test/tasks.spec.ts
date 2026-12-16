@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { dueWindow } from "../src/tasks";
+import { dueWindow } from "../src/modules/tasks/tasks";
 import { ApiFixture } from "./api-fixture";
 
 describe("follow-up tasks and notes", () => {

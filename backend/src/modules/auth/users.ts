@@ -28,7 +28,7 @@ import {
   MinLength,
 } from "class-validator";
 import { Account, publicUser, Roles } from "./auth";
-import { Database } from "./database";
+import { Database } from "../../database";
 import {
   Page,
   PageQuery,
@@ -36,7 +36,7 @@ import {
   pageValues,
   Trim,
   WhenDefined,
-} from "./validation";
+} from "../../validation";
 
 class CreateUser {
   @ApiProperty()

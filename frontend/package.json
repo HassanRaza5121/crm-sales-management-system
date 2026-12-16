@@ -8,7 +8,7 @@
     "build": "next build",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",
-    "format": "prettier --write app components lib",
+    "format": "prettier --write app components features lib",
     "test": "playwright test"
   },
   "dependencies": {

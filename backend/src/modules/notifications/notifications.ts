@@ -10,9 +10,9 @@ import {
   Query,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
-import { Account, CurrentUser } from "./auth";
-import { Database } from "./database";
-import { Page, PageQuery, pageResult, pageValues } from "./validation";
+import { Account, CurrentUser } from "../auth/auth";
+import { Database } from "../../database";
+import { Page, PageQuery, pageResult, pageValues } from "../../validation";
 import { Notification, Prisma } from "@prisma/client";
 
 export async function notify(

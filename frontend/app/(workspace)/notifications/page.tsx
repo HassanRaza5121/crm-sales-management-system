@@ -1,4 +1,4 @@
-import { NotificationInbox } from "@/components/inbox";
+import { NotificationInbox } from "@/features/notifications/inbox";
 
 export default function Page() {
   return <NotificationInbox />;

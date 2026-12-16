@@ -18,9 +18,9 @@ import {
 } from "@/lib/crm";
 import { resourceConfig } from "@/lib/resources";
 import { useApi } from "@/lib/use-api";
-import { useAuth } from "./auth";
+import { useAuth } from "@/components/auth";
 import { RecordForm } from "./record-form";
-import { Badge, Modal, StatusPanel, useToast } from "./ui";
+import { Badge, Modal, StatusPanel, useToast } from "@/components/ui";
 
 export function RelatedRecords({
   title,

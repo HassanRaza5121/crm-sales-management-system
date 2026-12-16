@@ -13,12 +13,12 @@ import {
   type RecordItem,
   type Resource,
 } from "@/lib/crm";
-import { useAuth } from "./auth";
-import { RecordDetail, RelatedRecords } from "./record-detail";
+import { useAuth } from "@/components/auth";
+import { RecordDetail, RelatedRecords } from "@/features/records/record-detail";
 import { DealBoard } from "./deal-board";
-import { RecordForm } from "./record-form";
-import { RecordList } from "./record-page";
-import { Badge, useToast } from "./ui";
+import { RecordForm } from "@/features/records/record-form";
+import { RecordList } from "@/features/records/record-page";
+import { Badge, useToast } from "@/components/ui";
 
 export function DealList({ board = false }: { board?: boolean }) {
   return (

@@ -1,16 +1,16 @@
 import { Controller, Get, Module } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { DatabaseModule } from "./database";
-import { AuthModule, Public } from "./auth";
-import { UsersModule } from "./users";
-import { LeadsModule } from "./leads";
-import { DirectoryModule } from "./directory";
-import { DealsModule } from "./deals";
-import { FollowUpModule } from "./tasks";
-import { DashboardModule } from "./dashboard";
-import { AiModule } from "./ai";
-import { NotificationsModule } from "./notifications";
-import { LeadCsvModule } from "./lead-csv";
+import { AuthModule, Public } from "./modules/auth/auth";
+import { UsersModule } from "./modules/auth/users";
+import { LeadsModule } from "./modules/leads/leads.module";
+import { DirectoryModule } from "./modules/directory/directory";
+import { DealsModule } from "./modules/deals/deals";
+import { FollowUpModule } from "./modules/tasks/tasks";
+import { DashboardModule } from "./modules/reporting/dashboard";
+import { AiModule } from "./modules/ai/ai";
+import { NotificationsModule } from "./modules/notifications/notifications";
+import { LeadCsvModule } from "./modules/leads/lead-csv";
 
 @ApiTags("health")
 @Controller("health")

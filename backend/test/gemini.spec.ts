@@ -3,7 +3,7 @@ import {
   GatewayTimeoutException,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import { GeminiProvider } from "../src/ai";
+import { GeminiProvider } from "../src/modules/ai/ai";
 
 const context = {
   firstName: "Demo",

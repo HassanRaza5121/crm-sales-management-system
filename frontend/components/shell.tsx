@@ -25,7 +25,7 @@ import {
 import type { Account } from "@/lib/api";
 import { useAuth } from "./auth";
 import { Brand } from "./brand";
-import { NotificationBell } from "./inbox";
+import { NotificationBell } from "@/features/notifications/inbox";
 
 const navigation = [
   { text: "Dashboard", href: "/dashboard", icon: LayoutDashboard },

@@ -1,6 +1,6 @@
 import { DealStage } from "@prisma/client";
 import { randomUUID } from "node:crypto";
-import { canChangeStage } from "../src/deals";
+import { canChangeStage } from "../src/modules/deals/deals";
 import { ApiFixture } from "./api-fixture";
 
 describe("deal stage rules", () => {

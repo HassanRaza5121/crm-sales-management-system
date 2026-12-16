@@ -27,9 +27,11 @@ import {
   validateSync,
 } from "class-validator";
 import { CsvError, parse } from "csv-parse/sync";
-import { Account, CurrentUser } from "./auth";
-import { Database } from "./database";
-import { CreateLead, LeadQuery, leadFilter, qualificationTask } from "./leads";
+import { Database } from "../../database";
+import { Account, CurrentUser } from "../auth/auth";
+import { CreateLead, LeadQuery } from "./leads.dto";
+import { leadFilter } from "./leads.repository";
+import { qualificationTask } from "./qualification";
 
 const fields = [
   "name",

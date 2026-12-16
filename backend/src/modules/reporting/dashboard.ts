@@ -15,9 +15,9 @@ import {
   TaskStatus,
 } from "@prisma/client";
 import { IsOptional, Matches } from "class-validator";
-import { Account, CurrentUser } from "./auth";
-import { Database } from "./database";
-import { ownedBy } from "./leads";
+import { Account, CurrentUser } from "../auth/auth";
+import { Database } from "../../database";
+import { ownedBy } from "../leads/ownership";
 
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 

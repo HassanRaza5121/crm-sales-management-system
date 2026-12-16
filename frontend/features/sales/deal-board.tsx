@@ -13,8 +13,8 @@ import {
   type RecordItem,
 } from "@/lib/crm";
 import { useApi } from "@/lib/use-api";
-import { useAuth } from "./auth";
-import { Pagination, StatusPanel, useToast } from "./ui";
+import { useAuth } from "@/components/auth";
+import { Pagination, StatusPanel, useToast } from "@/components/ui";
 
 type Stage = (typeof dealStages)[number];
 type Dragged = { id: string; stage: Stage };
