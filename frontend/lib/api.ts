@@ -51,7 +51,9 @@ async function request(
   }
   if (!response.ok) {
     if (response.status === 401 && options.token)
-      window.dispatchEvent(new Event("crm:expired"));
+      window.dispatchEvent(
+        new CustomEvent("crm:expired", { detail: options.token }),
+      );
     const payload = (await response.json().catch(() => ({}))) as {
       message?: string | string[];
     };

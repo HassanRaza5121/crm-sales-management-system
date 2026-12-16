@@ -3,17 +3,17 @@
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/components/auth";
+import { signInDestination, useAuth } from "@/components/auth";
 import { Brand } from "@/components/brand";
 
 export default function LoginPage() {
-  const { session, loading, login } = useAuth();
+  const { session, loading, restoreError, retryRestore, login } = useAuth();
   const router = useRouter();
   const [visible, setVisible] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
-    if (session) router.replace("/dashboard");
+    if (session) router.replace(signInDestination(window.location.href));
   }, [router, session]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -43,6 +43,14 @@ export default function LoginPage() {
         <Brand />
         <h1>Sign in to Relay</h1>
         <p>Use the account provided by your workspace administrator.</p>
+        {restoreError && (
+          <div className="error-banner">
+            <p role="alert">We couldn’t check your saved session.</p>
+            <button type="button" className="button" onClick={retryRestore}>
+              Retry session check
+            </button>
+          </div>
+        )}
         <form onSubmit={submit}>
           <label>
             Email address

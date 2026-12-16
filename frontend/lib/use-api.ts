@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/auth";
-import { api } from "./api";
+import { api, ApiError } from "./api";
 import { message } from "./crm";
 
 export function useApi<T>(path: string | null, revision = 0) {
@@ -10,6 +10,8 @@ export function useApi<T>(path: string | null, revision = 0) {
   const [version, setVersion] = useState(0);
   const [response, setResponse] = useState<{
     key: string;
+    path: string;
+    token: string;
     data?: T;
     error?: string;
   }>();
@@ -24,20 +26,37 @@ export function useApi<T>(path: string | null, revision = 0) {
           token: accessToken,
           signal: controller.signal,
         });
-        if (!controller.signal.aborted) setResponse({ key, data });
-      } catch (error) {
         if (!controller.signal.aborted)
-          setResponse({ key, error: message(error) });
+          setResponse({ key, path: route, token: accessToken, data });
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        const preserveData =
+          error instanceof ApiError &&
+          (error.status === 0 || error.status >= 500);
+        setResponse((previous) => ({
+          key,
+          path: route,
+          token: accessToken,
+          data:
+            preserveData &&
+            previous?.path === route &&
+            previous.token === accessToken
+              ? previous.data
+              : undefined,
+          error: message(error),
+        }));
       }
     }
     void load(path, token);
     return () => controller.abort();
   }, [key, path, token]);
-  const current = response?.key === key ? response : undefined;
+  const current =
+    response?.path === path && response.token === token ? response : undefined;
+  const settled = current?.key === key;
   return {
     data: current?.data,
-    error: current?.error,
-    loading: Boolean(path && token && !current),
+    error: settled ? current.error : undefined,
+    loading: Boolean(path && token && !settled && current?.data === undefined),
     refresh,
   };
 }

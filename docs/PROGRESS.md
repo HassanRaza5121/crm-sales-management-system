@@ -20,6 +20,7 @@
 | 14 | Frontend Pipeline, Tasks & Dashboard | feat/frontend-pipeline-dashboard | v0.14.0 | Complete |
 | 15 | Frontend AI Assistant | feat/frontend-ai-assistant | v0.15.0 | Complete |
 | 16 | Release Preparation & Documentation | chore/release-preparation | v1.0.0 | Complete |
+| 17 | Frontend Review and Fixes | fix/frontend-review | v1.0.1 | Complete |
 
 ## Current status
 
@@ -45,3 +46,10 @@
 - Added account password changes with session invalidation. The existing hosted database is preserved. For a real workspace, disable automatic demo seeding and change the initial sign-in details.
 - All 33 backend and four browser tests passed locally against PostgreSQL. A separate Chromium check moved a deal by dragging, received its won notification, and marked the inbox read.
 - Published and verified the updated [Railway workspace](https://relay-crm-demo.up.railway.app/login). It runs `f03e85f` from `feat/optional-improvements` with demo seeding disabled. The production migration retained the existing database records. Railway reported a zero-dollar current bill on the trial.
+
+## Frontend review
+
+- Added session recovery for temporary API failures and preserved workspace URLs through sign-in.
+- Kept unsaved lead drafts visible when activity updates refresh the record. CSV export waits for the active search filter.
+- Added keyboard-accessible mobile navigation and a dedicated `/deals/board` route.
+- Both applications passed lint, type checking, and production builds. All 33 backend tests and six Chromium tests passed against PostgreSQL.

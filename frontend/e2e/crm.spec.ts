@@ -18,11 +18,16 @@ async function login(page: Page): Promise<void> {
 test("guards workspace routes and clears login state on logout", async ({
   page,
 }) => {
-  await page.goto("/deals");
-  await expect(page).toHaveURL(/\/login$/);
-  await login(page);
+  await page.goto("/deals/board");
+  await expect(page).toHaveURL(/\/login\?next=/);
+  await page.getByLabel("Email address").fill(email!);
+  await page.getByLabel("Password", { exact: true }).fill(password!);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/deals\/board$/);
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Deal pipeline" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
 });
@@ -101,8 +106,69 @@ test("regenerates a summary, edits a draft, and handles assistant failure", asyn
   await expect(page.getByLabel("Subject")).toHaveValue("Onboarding");
   await page.getByLabel("Subject").fill("Updated subject");
   await expect(page.getByLabel("Subject")).toHaveValue("Updated subject");
+  const note = `Draft retention check ${Date.now()}`;
+  await page.getByLabel("Activity note").fill(note);
+  await page.getByRole("button", { name: "Add note" }).click();
+  await expect(page.getByText(note, { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Subject")).toHaveValue("Updated subject");
   await page.getByRole("button", { name: "Regenerate summary" }).click();
   await expect(
     page.getByRole("alert").filter({ hasText: "temporarily unavailable" }),
   ).toBeVisible();
+});
+
+test("preserves a saved session through an API outage and retries", async ({
+  page,
+}) => {
+  await login(page);
+  await page.route("**/auth/me", (route) => route.fulfill({ status: 503 }));
+  await page.reload();
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: "We couldn’t check your session" }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.unroute("**/auth/me");
+  await page.getByRole("button", { name: "Retry session check" }).click();
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+
+  await page.route("**/auth/me", (route) => route.fulfill({ status: 401 }));
+  await page.reload();
+  await expect(page).toHaveURL(/\/login\?next=/);
+  await page.unroute("**/auth/me");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeEnabled();
+});
+
+test("keeps mobile navigation modal and restores focus on Escape", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await login(page);
+
+  const open = page.getByRole("button", { name: "Open navigation" });
+  await open.focus();
+  await page.keyboard.press("Enter");
+  const navigation = page.getByRole("dialog", { name: "Workspace navigation" });
+  await expect(navigation).toBeVisible();
+  await expect(
+    navigation.getByRole("button", { name: "Close navigation" }),
+  ).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(navigation.getByRole("link", { name: "Users" })).toBeFocused();
+  for (let step = 0; step < 12; step++) {
+    await page.keyboard.press("Tab");
+    await expect(navigation.locator(":focus")).toHaveCount(1);
+  }
+  await page.keyboard.press("Escape");
+  await expect(navigation).toBeHidden();
+  await expect(open).toBeFocused();
+
+  await open.click();
+  await navigation.getByRole("link", { name: "Leads", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Leads", exact: true }),
+  ).toBeVisible();
+  await expect(navigation).toBeHidden();
 });

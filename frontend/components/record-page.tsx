@@ -138,6 +138,7 @@ export function RecordList({
           {resource === "leads" && (
             <LeadCsvActions
               query={query.toString()}
+              searchPending={search.trim() !== debounced.trim()}
               onImport={result.refresh}
             />
           )}
