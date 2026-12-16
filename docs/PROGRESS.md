@@ -58,3 +58,7 @@
 
 - Branch `chore/repository-workflow` targets release `v1.1.0`. The lead module separates DTOs, controller, service, repository, ownership and qualification. Feature UI lives under `frontend/features`.
 - The pull request workflow runs CRM checks with disposable databases. See CONTRIBUTING.md for required repository settings.
+
+## Sales dataset
+
+- `feat/realistic-sales-data` targets `v1.1.1`. A fresh demo seed produces 100 active leads with fictional sales activity across both representatives and all deal stages. Running the seed twice on a fresh migrated database preserved the counts.

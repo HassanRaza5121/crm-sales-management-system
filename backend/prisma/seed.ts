@@ -6,6 +6,7 @@ import {
   Source,
 } from "@prisma/client";
 import { hash } from "bcrypt";
+import { seedSalesSample } from "./sales-sample";
 
 const database = new PrismaClient();
 
@@ -127,6 +128,10 @@ async function seed(): Promise<void> {
         dealId: deal.id,
       },
     });
+    const owners = [alex, sam]
+      .filter((user) => user.active)
+      .map((user) => user.id);
+    await seedSalesSample(tx, owners);
   });
 }
 
