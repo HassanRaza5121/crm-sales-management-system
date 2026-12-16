@@ -13,6 +13,7 @@ import {
   localDateTime,
   message,
   type Activity,
+  type Page,
   type RecordItem,
   type Resource,
 } from "@/lib/crm";
@@ -20,7 +21,13 @@ import { resourceConfig } from "@/lib/resources";
 import { useApi } from "@/lib/use-api";
 import { useAuth } from "@/components/auth";
 import { RecordForm } from "./record-form";
-import { Badge, Modal, StatusPanel, useToast } from "@/components/ui";
+import {
+  Badge,
+  Modal,
+  Pagination,
+  StatusPanel,
+  useToast,
+} from "@/components/ui";
 
 export function RelatedRecords({
   title,
@@ -65,6 +72,11 @@ export function Activities({
 }) {
   const token = useAuth().session?.token;
   const toast = useToast();
+  const [page, setPage] = useState(1);
+  const activityPath = `/${resource}/${item.id}/activities`;
+  const activity = useApi<Page<Activity>>(
+    `${activityPath}?page=${page}&limit=20`,
+  );
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -75,13 +87,15 @@ export function Activities({
     setPending(true);
     setError("");
     try {
-      await api(`/${resource}/${item.id}/activities`, {
+      await api(activityPath, {
         token,
         method: "POST",
         body: { note },
       });
       form.reset();
       toast("Activity added");
+      setPage(1);
+      activity.refresh();
       refresh();
     } catch (failure) {
       setError(message(failure));
@@ -112,9 +126,14 @@ export function Activities({
           {pending ? "Adding…" : "Add note"}
         </button>
       </form>
-      {item.activities?.length ? (
+      <StatusPanel
+        loading={activity.loading}
+        error={activity.error}
+        onRetry={activity.refresh}
+      />
+      {activity.data && activity.data.items.length > 0 && (
         <ul className="activity-list">
-          {item.activities.map((entry: Activity) => (
+          {activity.data.items.map((entry) => (
             <li key={entry.id}>
               <p>{entry.note}</p>
               <small>
@@ -124,10 +143,36 @@ export function Activities({
             </li>
           ))}
         </ul>
-      ) : (
+      )}
+      {activity.data?.total === 0 && (
         <p className="muted">No activity recorded yet.</p>
       )}
+      {activity.data &&
+        (activity.data.total > activity.data.limit || page > 1) && (
+          <Pagination
+            page={page}
+            limit={activity.data.limit}
+            total={activity.data.total}
+            onPage={setPage}
+          />
+        )}
     </section>
+  );
+}
+
+function DirectoryReference({
+  item,
+  resource,
+}: {
+  item: RecordItem;
+  resource: "companies" | "contacts";
+}) {
+  return item.archivedAt ? (
+    <span>{itemName(item)} (archived)</span>
+  ) : (
+    <Link className="record-link" href={`/${resource}/${item.id}`}>
+      {itemName(item)}
+    </Link>
   );
 }
 
@@ -259,12 +304,10 @@ export function RecordDetail({
                   <div>
                     <dt>Company</dt>
                     <dd>
-                      <Link
-                        className="record-link"
-                        href={`/companies/${item.company.id}`}
-                      >
-                        {itemName(item.company)}
-                      </Link>
+                      <DirectoryReference
+                        item={item.company}
+                        resource="companies"
+                      />
                     </dd>
                   </div>
                 )}
@@ -272,12 +315,10 @@ export function RecordDetail({
                   <div>
                     <dt>Contact</dt>
                     <dd>
-                      <Link
-                        className="record-link"
-                        href={`/contacts/${item.contact.id}`}
-                      >
-                        {itemName(item.contact)}
-                      </Link>
+                      <DirectoryReference
+                        item={item.contact}
+                        resource="contacts"
+                      />
                     </dd>
                   </div>
                 )}
@@ -285,6 +326,7 @@ export function RecordDetail({
             </section>
             {(resource === "leads" || resource === "deals") && (
               <Activities
+                key={item.id}
                 resource={resource}
                 item={item}
                 refresh={result.refresh}

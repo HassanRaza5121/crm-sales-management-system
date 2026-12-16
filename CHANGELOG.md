@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.3
+
+- Validate company and contact links when creating or editing leads and deals.
+- Keep archived company and contact names visible on sales records without links.
+- Paginate activity history on lead and deal pages.
+
 ## 1.1.0
 
 - Grouped the API and UI by feature and separated the lead controller, validation, persistence, ownership and automation logic.

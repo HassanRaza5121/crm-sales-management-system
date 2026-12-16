@@ -33,7 +33,13 @@ import {
 } from "class-validator";
 import { Account, CurrentUser, Roles } from "../auth/auth";
 import { Database } from "../../database";
-import { Page, PageQuery, pageResult, pageValues, Trim } from "../../validation";
+import {
+  Page,
+  PageQuery,
+  pageResult,
+  pageValues,
+  Trim,
+} from "../../validation";
 
 class CompanyInput {
   @ApiProperty()
@@ -130,12 +136,22 @@ export function companyScope(user: Account): Prisma.CompanyWhereInput {
   };
 }
 
+type DirectoryLinks = { companyId?: string | null; contactId?: string | null };
+
 export async function validateDirectoryLinks(
   db: Pick<Database, "company" | "contact">,
   user: Account,
-  links: { companyId?: string | null; contactId?: string | null },
+  links: DirectoryLinks,
+  previous?: DirectoryLinks,
 ): Promise<void> {
+  const companyChanged =
+    links.companyId !== undefined && links.companyId !== previous?.companyId;
+  const contactChanged =
+    links.contactId !== undefined && links.contactId !== previous?.contactId;
+  if (!companyChanged && !contactChanged) return;
+
   if (
+    companyChanged &&
     links.companyId &&
     !(await db.company.findFirst({
       where: { ...companyScope(user), id: links.companyId },
@@ -144,15 +160,27 @@ export async function validateDirectoryLinks(
   ) {
     throw new BadRequestException("Company is unavailable");
   }
-  if (
-    links.contactId &&
-    !(await db.contact.findFirst({
-      where: { ...contactScope(user), id: links.contactId },
-      select: { id: true },
-    }))
-  ) {
-    throw new BadRequestException("Contact is unavailable");
-  }
+
+  const companyId =
+    links.companyId === undefined ? previous?.companyId : links.companyId;
+  const contactId =
+    links.contactId === undefined ? previous?.contactId : links.contactId;
+  if (!contactId || (!contactChanged && !companyId)) return;
+
+  const contact = contactChanged
+    ? await db.contact.findFirst({
+        where: { ...contactScope(user), id: contactId },
+        select: { companyId: true },
+      })
+    : await db.contact.findUnique({
+        where: { id: contactId },
+        select: { companyId: true },
+      });
+  if (!contact) throw new BadRequestException("Contact is unavailable");
+  if (companyId && contact.companyId !== companyId)
+    throw new BadRequestException(
+      "Contact must belong to the selected company",
+    );
 }
 
 const recordPreview = { id: true, name: true } as const;

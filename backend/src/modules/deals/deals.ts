@@ -151,8 +151,8 @@ const details = {
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: 50,
   },
-  company: { select: { id: true, name: true } },
-  contact: { select: { id: true, name: true } },
+  company: { select: { id: true, name: true, archivedAt: true } },
+  contact: { select: { id: true, name: true, archivedAt: true } },
   tasks: { where: { archivedAt: null }, orderBy: { dueDate: "asc" }, take: 20 },
   owner: { select: { id: true, name: true } },
   activities: {
@@ -242,13 +242,15 @@ class DealsService {
         ? lead.ownerId
         : resolveOwner(user, input.ownerId);
     await validateOwner(this.records.database, ownerId);
-    await validateDirectoryLinks(this.records.database, user, input);
-    return this.records.database.deal.create({
-      data: {
-        ...input,
-        ownerId,
-        expectedCloseDate: new Date(input.expectedCloseDate),
-      },
+    return this.records.database.$transaction(async (tx) => {
+      await validateDirectoryLinks(tx, user, input);
+      return tx.deal.create({
+        data: {
+          ...input,
+          ownerId,
+          expectedCloseDate: new Date(input.expectedCloseDate),
+        },
+      });
     });
   }
 
@@ -259,15 +261,36 @@ class DealsService {
         this.records.database,
         resolveOwner(user, input.ownerId),
       );
-    await validateDirectoryLinks(this.records.database, user, input);
-    return this.records.database.deal.update({
-      where: { ...dealScope(user), id },
-      data: {
-        ...input,
-        expectedCloseDate: input.expectedCloseDate
-          ? new Date(input.expectedCloseDate)
-          : undefined,
-      },
+    const where = { ...dealScope(user), id };
+    const data = {
+      ...input,
+      expectedCloseDate: input.expectedCloseDate
+        ? new Date(input.expectedCloseDate)
+        : undefined,
+    };
+    const db = this.records.database;
+    if (input.companyId === undefined && input.contactId === undefined)
+      return db.deal.update({ where, data });
+
+    return db.$transaction(async (tx) => {
+      const previous = await tx.deal.findFirst({
+        where,
+        select: { companyId: true, contactId: true },
+      });
+      if (!previous) throw new NotFoundException("Deal not found");
+      await validateDirectoryLinks(tx, user, input, previous);
+      try {
+        return await tx.deal.update({ where: { ...where, ...previous }, data });
+      } catch (error) {
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === "P2025"
+        )
+          throw new ConflictException(
+            "Deal changed. Reload the deal and try again",
+          );
+        throw error;
+      }
     });
   }
 

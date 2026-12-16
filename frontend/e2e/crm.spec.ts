@@ -172,3 +172,86 @@ test("keeps mobile navigation modal and restores focus on Escape", async ({
   ).toBeVisible();
   await expect(navigation).toBeHidden();
 });
+
+test("shows archived directory names without links and pages through lead activity", async ({
+  page,
+}) => {
+  const loginResponse = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/auth/login") &&
+      response.request().method() === "POST",
+  );
+  await login(page);
+  const response = await loginResponse;
+  const apiOrigin = response.url().slice(0, -"/auth/login".length);
+  const { accessToken } = (await response.json()) as { accessToken: string };
+  const headers = { Authorization: `Bearer ${accessToken}` };
+  const suffix = Date.now();
+  const companyName = `Activity history company ${suffix}`;
+  const contactName = `Activity history contact ${suffix}`;
+
+  async function create(path: string, data: Record<string, unknown>) {
+    const result = await page.request.post(`${apiOrigin}${path}`, {
+      headers,
+      data,
+    });
+    expect(result.status()).toBe(201);
+    return (await result.json()) as { id: string };
+  }
+
+  const company = await create("/companies", { name: companyName });
+  const contact = await create("/contacts", {
+    name: contactName,
+    companyId: company.id,
+  });
+  const lead = await create("/leads", {
+    name: `Activity history lead ${suffix}`,
+    companyId: company.id,
+    contactId: contact.id,
+  });
+  const deal = await create("/deals", {
+    title: `Activity history deal ${suffix}`,
+    leadId: lead.id,
+    companyId: company.id,
+    contactId: contact.id,
+    expectedCloseDate: "2027-02-01",
+    value: 100,
+  });
+  for (let number = 1; number <= 21; number++) {
+    await create(`/leads/${lead.id}/activities`, {
+      note: `History note ${number}`,
+    });
+  }
+
+  await page.goto(`/leads/${lead.id}`);
+  await expect(page.getByRole("link", { name: companyName })).toBeVisible();
+  await expect(
+    page.getByText("History note 21", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("History note 1", { exact: true })).toHaveCount(
+    0,
+  );
+  await page.getByRole("button", { name: "Next page" }).click();
+  await expect(page.getByText("History note 1", { exact: true })).toBeVisible();
+  await page.getByLabel("Activity note").fill("Added from the older page");
+  await page.getByRole("button", { name: "Add note" }).click();
+  await expect(
+    page.getByText("Added from the older page", { exact: true }),
+  ).toBeVisible();
+
+  for (const path of [`/contacts/${contact.id}`, `/companies/${company.id}`]) {
+    const result = await page.request.delete(`${apiOrigin}${path}`, {
+      headers,
+    });
+    expect(result.status()).toBe(204);
+  }
+  for (const path of [`/leads/${lead.id}`, `/deals/${deal.id}`]) {
+    await page.goto(path);
+    for (const name of [companyName, contactName]) {
+      await expect(
+        page.getByText(`${name} (archived)`, { exact: true }),
+      ).toBeVisible();
+      await expect(page.getByRole("link", { name })).toHaveCount(0);
+    }
+  }
+});
