@@ -55,7 +55,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. Sign in as the administrator using the email and password you set when seeding, or as `alex@example.test` or `sam@example.test` with `SEED_REP_PASSWORD`. The seed contains synthetic data and can be run again without duplicating records. Existing account passwords are preserved on subsequent seed runs.
+Open `http://localhost:3000`. Sign in as the administrator using the email and password you set when seeding, or as `alex@example.test` or `sam@example.test` with `SEED_REP_PASSWORD`. On a fresh demo database the seed creates 100 active leads, including two starter leads, with related contacts, companies, activities, deals and tasks. The additional sample runs once, so later seed runs preserve edits and archives. Admin-only initialization skips the sample. Existing account passwords are preserved on subsequent seed runs.
 
 The browser defaults to `http://localhost:3001` for API calls. To change it, set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` and use the matching frontend origin in the backend configuration. For a production-mode local build, run `npm run build` and `npm start` from `frontend/`.
 
